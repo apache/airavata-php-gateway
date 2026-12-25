@@ -1,0 +1,217 @@
+/* The gateway's own styles on top of Bootstrap. */
+.table .table{
+	background-color: transparent;
+}
+body{
+	background: #ecf0f1;
+}
+.form-group.required .control-label:after { 
+   content:" *";
+   color:red;
+}
+
+.panel-heading .accordion-toggle:after {
+    /* symbol for "opening" panels */
+    font-family: 'Glyphicons Halflings';  /* essential for enabling glyphicon */
+    content: "\e114";    /* adjust as needed, taken from bootstrap.css */
+    float: right;        /* adjust as needed */
+    color: grey;         /* adjust as needed */
+}
+.panel-heading .accordion-toggle.collapsed:after {
+    /* symbol for "collapsed" panels */
+    content: "\e080";    /* adjust as needed, taken from bootstrap.css */
+}
+
+.job-submission-info, .job-edit-info, .data-movement-info{
+	border: 1px solid #000;
+	padding: 5%;
+}
+
+.job-protocol-block, .data-movement-block{
+	border: 3.5px dashed #666;
+	border-radius: 15px;
+	margin-bottom:5%;
+	padding:2%;
+	padding-bottom: 5%;
+}
+
+.admin-options{
+	margin-top: 5%;
+}
+
+.admin-options .well{
+	background: #fff;
+}
+
+.navbar-inverse{
+	background: #2c3e50;
+}
+
+.glyphicon{
+	cursor: pointer;
+}
+
+.navbar{
+	margin-bottom: 0;
+}
+
+.tab-content>.tab-pane {
+    margin-top: 20px;
+ }
+
+ .notif-bell{
+
+ 	font-size:1.5em;
+ }
+
+ .notif-num{
+ 	background: red; 
+ 	border-radius: 20px; 
+ 	padding: 5px; 
+ 	position: absolute; 
+ 	top: 0px; 
+ 	left: 50%; 
+ 	color: #efefef;
+ }
+
+ .notif-link, .notif-link:hover, .notif-link:active, .notif-link:focus{
+ 	text-decoration: none;
+ 	cursor: default;
+ 	padding-bottom: 0 !important;
+ }
+
+
+.widget-notifications .notification{position:relative;padding:7px 12px; text-decoration:none;}
+.widget-notifications .notification+.notification{border-top:1px solid #e4e4e4}
+.widget-notifications .notifications-list{position:relative; width: auto; max-height: 250px;}
+.widget-notifications .notification-ago,.widget-notifications .notification-description,.widget-notifications .notification-title{display:block;margin-right:35px}
+.widget-notifications .notification-title{font-size:11px;font-weight:700;padding-bottom:1px}.widget-notifications .notification-description{font-size:11px;color:#666}.widget-notifications .notification-ago{font-size:11px;font-style:italic;color:#bbb}
+.widget-notifications .notification-icon{width:26px;height:26px;line-height:26px;text-align:center;border-radius:2px;position:absolute;top:50%;right:0;margin:-13px 12px 0 0;font-size:14px}
+.widget-notifications .notifications-link{text-align:center;padding:8px 0!important;border-top:1px solid #e4e4e4;display:block;text-decoration:none!important;font-size:10px;font-weight:800;color:#999;line-height:18px!important;height:auto!important}
+.widget-notifications .notifications-link:hover{background:#f4f4f4;color:#555;  text-decoration:none;}
+.widget-notifications:hover{text-decoration:none;}
+
+.slimScrollDiv{
+	position: relative; 
+	overflow-y: scroll; 
+	overflow-x:hidden; 
+	width: auto; 
+	max-height: 250px;
+}
+
+.slimScrollBar{
+	width: 7px; position: absolute; top: 0px; opacity: 0.4; display: none; border-radius: 7px; z-index: 99; right: 1px; height: 195.925px; background: rgb(0, 0, 0);
+}
+.slimScrollRail{width: 7px; height: 100%; position: absolute; top: 0px; display: none; border-radius: 7px; opacity: 0.2; z-index: 90; right: 1px; background: rgb(51, 51, 51);}
+
+.btn-spinner {
+	position: relative;
+	/* 12px = regular padding; 20px = spinner width; 5px = spacing */
+	padding-left: calc(12px + 20px + 5px);
+}
+.btn-spinner::after {
+	content: '';
+	background-image: url(../assets/ajax-loader.gif);
+	background-size: 20px 20px;
+	background-repeat: no-repeat;
+	display: block;
+	width: 20px;
+	height: 20px;
+	position: absolute;
+	left: 12px;
+	/* center vertically */
+	top: 50%;
+	margin-top: -10px;
+}
+
+.modal-spinner {
+	position: relative;
+}
+.modal-spinner::after {
+	content: '';
+	background-image: url(../assets/ajax-loader.gif);
+	background-repeat: no-repeat;
+	background-position: calc(50% - 17px) calc(50% - 17px);
+	background-color: rgba(0,0,0,0.4);
+	display: block;
+	position: absolute;
+	left: 0px;
+	top: 0px;
+	bottom: 0px;
+	right: 0px;
+}
+
+.file-upload-container {
+	position: relative;
+	padding-right: 120px;
+}
+.file-upload-container > input[type="file"] {
+	width: 100%;
+}
+.file-upload-container > .file-upload-max-size {
+	position: absolute;
+	right: 0px;
+	top: 50%;
+	/* negative one half of the height of this element (which is approx. font-size * line-height) */
+	margin-top: calc( -1/2 * (12px * 1.42) );
+	font-size: 12px;
+	font-style: italic;
+	color: #737373;
+}
+
+#login-option-separator {
+	color: #999999;
+	margin-top: 30px;
+	margin-bottom: 30px;
+}
+
+.horizontal-rule {
+	overflow: hidden;
+	text-align: center;
+}
+.horizontal-rule:before,
+.horizontal-rule:after {
+	background-color: currentColor;
+	content: "";
+	display: inline-block;
+	height: 1px;
+	position: relative;
+	vertical-align: middle;
+	width: 50%;
+	margin-top: -0.2em; /* fudge factor to make it more centered */
+}
+.horizontal-rule:before {
+	right: 0.5em;
+	margin-left: -50%;
+}
+.horizontal-rule:after {
+	left: 0.5em;
+	margin-right: -50%;
+}
+
+/* vertically center a Bootstrap column. Must be applied to every column in the row. */
+.center-column {
+	display: inline-block;
+	vertical-align: middle;
+	float: none;
+	width: 100%;
+}
+
+.btn-external-login + .btn-external-login {
+	margin-top: 40px;
+}
+
+@media (min-width: 992px) {
+	.center-column.col-md-12 { width:100% }
+	.center-column.col-md-11 { width:91.66666667% }
+	.center-column.col-md-10 { width:83.33333333% }
+	.center-column.col-md-9 { width:75% }
+	.center-column.col-md-8 { width:66.66666667% }
+	.center-column.col-md-7 { width:58.33333333% }
+	.center-column.col-md-6 { width:50% }
+	.center-column.col-md-5 { width:41.66666667% }
+	.center-column.col-md-4 { width:33.33333333% }
+	.center-column.col-md-3 { width:25% }
+	.center-column.col-md-2 { width:16.66666667% }
+	.center-column.col-md-1 { width:8.33333333% }
+}

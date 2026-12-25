@@ -125,7 +125,7 @@ button.add-user-cr {
 @section('scripts')
 @parent
 {{ HTML::script('js/moment.js')}}
-{{ HTML::script('js/datetimepicker-3.1.3.js')}}
+{{ HTML::script('js/datetimepicker.js')}}
 <script>
 
 $('.add-user-cr').on('click', function(){
@@ -148,19 +148,13 @@ $("#add-user-compute-resource-block-container").on("click", ".remove-user-cr", f
 
 /* making datetimepicker work for reservation start and end date kept in user-compute-resource-preferences blade*/
 $('.datetimepicker1').datetimepicker({
-    pick12HourFormat: false
-    //pickTime: false
+    useCurrent: false,
+    allowInputToggle: true
 });
 $('.datetimepicker2').datetimepicker({
-    pick12HourFormat: false
-    //pickTime: false
+    useCurrent: false,
+    allowInputToggle: true
 });
 
-$(".datetimepicker1 input").focus( function(){
-    $(this).parent().find(".glyphicon-calendar").click();
-});
-$(".datetimepicker2 input").focus( function(){
-    $(this).parent().find(".glyphicon-calendar").click();
-});
 </script>
 @stop

@@ -83,7 +83,7 @@ $( document).ready( function(){
 });
 
 function updateQueueNamesForCreateAppDep(selectedVal){
-	var computeResourceCompleteList = $.parseJSON($("#compute-resource-full-objects").val());
+	var computeResourceCompleteList = JSON.parse($("#compute-resource-full-objects").val());
 	$('#create-app-deployment-block .default-queue-name-select').find('option').remove();
 	for(i = 0; i< computeResourceCompleteList.length; i++){
 		computeResource = computeResourceCompleteList[i];
@@ -100,8 +100,8 @@ function updateQueueNamesForCreateAppDep(selectedVal){
 }
 
 function updateQueueNamesForEditAppDep(selectedVal){
-	var computeResourceCompleteList = $.parseJSON($("#compute-resource-full-objects").val());
-	var appDeploymentObject = $.parseJSON($("#app-deployment-object").val());
+	var computeResourceCompleteList = JSON.parse($("#compute-resource-full-objects").val());
+	var appDeploymentObject = JSON.parse($("#app-deployment-object").val());
 	$('#edit-app-deployment-block .default-queue-name-select').find('option').remove();
 	for(i = 0; i< computeResourceCompleteList.length; i++){
 		computeResource = computeResourceCompleteList[i];

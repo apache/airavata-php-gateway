@@ -9,7 +9,7 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.support.ui.Select;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 import static org.junit.Assert.fail;
 
@@ -38,7 +38,7 @@ public class GaussianComet extends UserLogin {
     subUrl = ExpFileReadUtils.readProperty("sub.url");
     path = ExpFileReadUtils.readProperty("local.path");
     expName = ExpFileReadUtils.readProperty("experiment.name");
-    driver.manage().timeouts().implicitlyWait(30, TimeUnit.SECONDS);
+    driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
   }
 
   @Test

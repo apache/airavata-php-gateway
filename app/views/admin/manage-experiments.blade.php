@@ -386,25 +386,8 @@
 @parent
 {{ HTML::script('js/gateway.js') }}
 {{ HTML::script('js/moment.js')}}
-{{ HTML::script('js/datetimepicker-3.1.3.js')}}
+{{ HTML::script('js/datetimepicker.js')}}
 
-<!-- Morris Charts JavaScript -->
-<!--
-to be uncommented when actually in use.
-
-{{ HTML::script('js/morris/raphael.min.js')}}
-{{ HTML::script('js/morris/morris.min.js')}}
-{{ HTML::script('js/morris/morris-data.js')}}
--->
-
-<!-- Flot Charts JavaScript -->
-<!--
-{{ HTML::script('js/flot/jquery.flot.js')}}
-{{ HTML::script('js/flot/jquery.flot.tooltip.min.js')}}
-{{ HTML::script('js/flot/jquery.flot.resize.js')}}
-{{ HTML::script('js/flot/jquery.flot.pie.js')}}
-{{ HTML::script('js/flot/flot-data.js')}}
--->
 {{ HTML::script('js/time-conversion.js')}}
 {{ HTML::script('js/util.js')}}
 <script>
@@ -460,7 +443,7 @@ to be uncommented when actually in use.
                     //from time-conversion.js
                     updateTime();
                 }
-            }).complete(function () {
+            }).always(function () {
                 $(".loading-img").addClass("hide");
             });
         } else {
@@ -493,23 +476,16 @@ to be uncommented when actually in use.
     /* making datetimepicker work for exp stat search */
 
     $('#datetimepicker9').datetimepicker({
-        pick12HourFormat: false
+        useCurrent: false
     });
     $('#datetimepicker10').datetimepicker({
-        pick12HourFormat: false
+        useCurrent: false
     });
     $("#datetimepicker9").on("dp.change", function (e) {
-        $('#datetimepicker10').data("DateTimePicker").setMinDate(e.date);
-
-        //hack to close calendar on selecting date
-        $(this).find(".glyphicon-calendar").click();
+        $('#datetimepicker10').data("DateTimePicker").minDate(e.date);
     });
     $("#datetimepicker10").on("dp.change", function (e) {
-        $('#datetimepicker9').data("DateTimePicker").setMaxDate(e.date);
-
-        //hack to close calendar on selecting date
-        $(this).find(".glyphicon-calendar").click();
-
+        $('#datetimepicker9').data("DateTimePicker").maxDate(e.date);
     });
 
     // Clear any lingering values in the additional filter fields
@@ -630,7 +606,7 @@ to be uncommented when actually in use.
                     // TODO: update message to include username, appname and hostname?
                     $(".experiment-statistics").html( "<h2 class='text-center'>" + msg + "</h2><hr/>" + data);
                 }
-            }).complete(function () {
+            }).always(function () {
                 $(".loading-img-statistics").addClass("hide");
             });
     }

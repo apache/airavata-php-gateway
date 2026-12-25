@@ -212,7 +212,7 @@
 @parent
 
 {{ HTML::script('js/moment.js')}}
-{{ HTML::script('js/datetimepicker-3.1.3.js')}}
+{{ HTML::script('js/datetimepicker.js')}}
 
 <script>
         $(".create-notice-button").click( function(){
@@ -224,7 +224,7 @@
         $(".notices-list").on("click", ".update-notice-icon", function(){
             var noticeData = $(this).parent().data("notice-info");
             if( typeof noticeData != "object")
-                noticeData = $.parseJSON( noticeData);
+                noticeData = JSON.parse( noticeData);
             $("#update-notice .modal-body").html( $(".notice-form").html());
 
             $("#update-notice").modal( "show");
@@ -258,7 +258,7 @@
                     type: "post",
                     data: formData,
                     success: function( data){
-                        var addedNotice = $.parseJSON( data);
+                        var addedNotice = JSON.parse( data);
                         $(".notices-list").prepend(
                             "<tr id='notice-'" + addedNotice.notificationId + "' class='alert alert-success' data-notice-info='" + data + "'>" + updateRow( addedNotice) + "</tr>"
                         );
@@ -267,7 +267,7 @@
                     error: function(){
                         $(".submit-add-notice-form").after("<span alert alert-danger'>An error has occurred. Please try again later.</span>");
                     }
-                }).complete( function(){
+                }).always( function(){
                         $(".submit-add-notice-form").html("Create");
                 });
             }
@@ -295,7 +295,7 @@
                     type: "post",
                     data: formData,
                     success: function( data){
-                        var addedNotice = $.parseJSON( data);
+                        var addedNotice = JSON.parse( data);
                         elemToUpdate = $("#notice-" + $("#update-notice .notice-notificationId").val() );
                         elemToUpdate.html(updateRow( addedNotice));
                         elemToUpdate.addClass("alert").addClass("alert-success").data("notice-info", data);
@@ -305,7 +305,7 @@
                     error: function(){
                         $(".submit-update-notice-form").after("<span alert alert-danger'>An error has occurred. Please try again later.</span>");
                     }
-                }).complete( function(){
+                }).always( function(){
                         $(".submit-update-notice-form").html("Update");
                 });
             }
@@ -344,26 +344,26 @@
                 error: function(){
                     $(".submit-update-notice-form").after("<span alert alert-danger'>An error has occurred. Please try again later.</span>");
                 }
-            }).complete( function(){
+            }).always( function(){
                     $(".delete-notice-submit").html("Delete");
             });
         });
 
         function setDateProperties( parent){
             $( parent + " .datetimepicker9").datetimepicker({
-                pick12HourFormat: false
+                useCurrent: false
             });
             $( parent + " .datetimepicker10").datetimepicker({
-                pick12HourFormat: false
+                useCurrent: false
             });
             $( parent + " .datetimepicker9").on("dp.change", function (e) {
-                $( parent + " .datetimepicker10").data("DateTimePicker").setMinDate(e.date);
+                $( parent + " .datetimepicker10").data("DateTimePicker").minDate(e.date);
 
                 //hack to close calendar on selecting date
                 //$(this).find(".glyphicon-calendar").click();
             });
             $( parent + " .datetimepicker10").on("dp.change", function (e) {
-                $( parent + " .datetimepicker9").data("DateTimePicker").setMaxDate(e.date);
+                $( parent + " .datetimepicker9").data("DateTimePicker").maxDate(e.date);
 
                 //hack to close calendar on selecting date
                 //$(this).find(".glyphicon-calendar").click();

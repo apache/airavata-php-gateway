@@ -423,12 +423,6 @@
     {{ HTML::script('js/sharing/share.js') }}
 @endif
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.2.1/Chart.bundle.min.js"></script>
-{{ HTML::script('js/simstream.js') }}
-<script>
-    checkAuth("http://localhost:8888/auth", "ws://localhost:8888/experiment/openmm");
-</script>
-
 <script>
 
     $('#clone-button').on('click', function(e){
@@ -438,7 +432,7 @@
 
         // If experiment can be cloned into more than one project, give the user
         // the chance to pick which one, otherwise just submit the cloning form
-        var projectCount = $('#clone-experiment-modal select[name=projectId] option').size();
+        var projectCount = $('#clone-experiment-modal select[name=projectId] option').length;
         if (projectCount > 1) {
             $("#clone-experiment-modal").modal("show");
         } else {

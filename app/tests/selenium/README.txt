@@ -5,8 +5,7 @@
 
 
 ###############Prerequisites To Run The Selenium Java Scripts##############
-1. Firefox V 31.0 or 32.0 is required for the scripts.
-https://support.mozilla.org/en-US/kb/install-older-version-of-firefox
+1. A current Firefox, Java 17 and Maven are required for the scripts.
 
 2. Copy all PHP-Reference-Gateway application input files from 
 https://iu.box.com/s/9ztdby709kso8siachz16svn2y511nn7 

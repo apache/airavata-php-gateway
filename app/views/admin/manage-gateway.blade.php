@@ -457,7 +457,7 @@
 @parent
 {{ HTML::script('js/gateway.js') }}
 {{ HTML::script('js/moment.js')}}
-{{ HTML::script('js/datetimepicker-3.1.3.js')}}
+{{ HTML::script('js/datetimepicker.js')}}
 
 <script>
     //make first tab of accordion open by default.
@@ -495,7 +495,7 @@
                 else
                     crForm.find(".alert-danger").removeClass("hide");
             }
-        }).complete( function(){
+        }).always( function(){
             crForm.find(".loading-gif").addClass("hide");
             setTimeout( function(){
                 crForm.find(".alert-success").addClass("hide");
@@ -521,7 +521,7 @@
                 else
                     srForm.find(".alert-danger").removeClass("hide");
             }
-        }).complete( function(){
+        }).always( function(){
             srForm.find(".loading-gif").addClass("hide");
             setTimeout( function(){
                 srForm.find(".alert-success").addClass("hide");
@@ -604,11 +604,11 @@
         var gatewayObject = $(this).data("gatewayobject");
         var gatewayId = gatewayObject.gatewayId;
         if( gatewayId == undefined){
-            gatewayObject = $.parseJSON( $(this).data("gatewayobject"));
+            gatewayObject = JSON.parse( $(this).data("gatewayobject"));
             gatewayId = gatewayObject.gatewayId;
         }
 
-        var gatewayApprovalStatuses = $.parseJSON( $(".gatewayApprovalStatuses").val() );
+        var gatewayApprovalStatuses = JSON.parse( $(".gatewayApprovalStatuses").val() );
 
         $(".onTenantLoad").removeClass("hide");
         $(".gatewayid-for-approval").val( gatewayId).html(  gatewayId);
@@ -846,7 +846,7 @@
         else
         {
             $(".gatewayRow").slideUp();
-            var gatewayApprovalStatuses = $.parseJSON( $(".gatewayApprovalStatuses").val() );
+            var gatewayApprovalStatuses = JSON.parse( $(".gatewayApprovalStatuses").val() );
             $(".gatewayStatus-" + statusToShow ).slideDown();
         }
     });
@@ -861,28 +861,19 @@
     /* making datetimepicker work for reservation start and end date kept in compute-resource-preferences blade*/
 
     $('.datetimepicker1').datetimepicker({
-        pick12HourFormat: false
-        //pickTime: false
+        useCurrent: false,
+        allowInputToggle: true
     });
     $('.datetimepicker2').datetimepicker({
-        pick12HourFormat: false
-        //pickTime: false
-    });
-
-    $(".datetimepicker1 input").focus( function(){
-        $(this).parent().find(".glyphicon-calendar").click();
-    });
-    $(".datetimepicker2 input").focus( function(){
-        $(this).parent().find(".glyphicon-calendar").click();
+        useCurrent: false,
+        allowInputToggle: true
     });
 
     $(".datetimepicker1").on("dp.change", function (e) {
-        $('.datetimepicker2').data("DateTimePicker").setMinDate(e.date);
-        $(this).find(".glyphicon-calendar").click();
+        $('.datetimepicker2').data("DateTimePicker").minDate(e.date);
     });
     $(".datetimepicker2").on("dp.change", function (e) {
-        $('.datetimepicker1').data("DateTimePicker").setMaxDate(e.date);
-        $(this).find(".glyphicon-calendar").click();
+        $('.datetimepicker1').data("DateTimePicker").maxDate(e.date);
     });
 
 

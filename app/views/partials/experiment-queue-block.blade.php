@@ -193,9 +193,9 @@ var experimentQueueBlockInit = function() {
     });
 
     function getQueueData(selectedQueue) {
-        var queues = $.parseJSON($("#queue-array").val());
-        var queueDefaults = $.parseJSON($("#queue-defaults-array").val());
-        var appDefaults = $.parseJSON($("#app-deployment-defaults-array").val());
+        var queues = JSON.parse($("#queue-array").val());
+        var queueDefaults = JSON.parse($("#queue-defaults-array").val());
+        var appDefaults = JSON.parse($("#app-deployment-defaults-array").val());
         //getting the html values we set to hidden fields above!
         var passedNodeCount = parseInt($("#passed-nodeCount").val());
         var passedCpuCount = parseInt($('#passed-cpuCount').val());

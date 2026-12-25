@@ -1,6 +1,6 @@
 package org.apache.airavata.pga.tests;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 import org.apache.airavata.pga.tests.utils.UserLogin;
 import org.apache.airavata.pga.tests.utils.ExpFileReadUtils;
 import org.junit.*;
@@ -32,7 +32,7 @@ public class SearchProjectExp extends UserLogin {
     baseUrl = ExpFileReadUtils.readProperty("base.url");
     subUrl = ExpFileReadUtils.readProperty("sub.url");
     projectName = ExpFileReadUtils.readProperty("project.name");
-    driver.manage().timeouts().implicitlyWait(30, TimeUnit.SECONDS);
+    driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
   }
 
   @Test

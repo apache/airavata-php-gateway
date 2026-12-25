@@ -202,7 +202,7 @@
                     //from time-conversion.js
                     updateTime();
                 }
-            }).complete(function () {
+            }).always(function () {
                 $(".loading-img-statistics").addClass("hide");
             });
         }

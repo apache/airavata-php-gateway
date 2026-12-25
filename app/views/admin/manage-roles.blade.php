@@ -155,7 +155,7 @@
             data: {
                 role: roleName
             }
-        }).success( function( data){
+        }).done( function( data){
             data = parseInt(data);
             if( data === parseInt(data, 10)){
                 $(".role-user-count").html( data);
@@ -166,7 +166,7 @@
                 $(".loading-count").after("<h4 class='problem-retrieving-count alert alert-warning'>There was a problem retrieving number of users connected with this role. Do you still want to delete the role - " + roleName + "?</h4>");
                 $(".loading-count").addClass("hide");
             }
-        }).error( function(){
+        }).fail( function(){
             $(".loading-count").after("<h4 class='problem-retrieving-count alert alert-warning'>There was a problem retrieving number of users connected with this role. Do you still want to delete the role - " + roleName + "?</h4>");
             $(".loading-count").addClass("hide");
         });

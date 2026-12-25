@@ -359,7 +359,7 @@
         $("#delete-pwd-modal").modal("show");
    });
 
-    var clipboard = new Clipboard('.copy-credential');
+    var clipboard = new ClipboardJS('.copy-credential');
     clipboard.on('success', function(e){
         // Show 'Copied!' tooltip for 2 seconds on successful copy
         $(e.trigger).tooltip('show');

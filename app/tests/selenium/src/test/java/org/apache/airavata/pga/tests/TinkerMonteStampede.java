@@ -1,6 +1,6 @@
 package org.apache.airavata.pga.tests;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 import org.apache.airavata.pga.tests.utils.UserLogin;
 import org.apache.airavata.pga.tests.utils.ExpFileReadUtils;
@@ -33,7 +33,7 @@ public class TinkerMonteStampede extends UserLogin {
     baseUrl = ExpFileReadUtils.readProperty("base.url");
     subUrl = ExpFileReadUtils.readProperty("sub.url");
     expName = ExpFileReadUtils.readProperty("experiment.name");
-    driver.manage().timeouts().implicitlyWait(30, TimeUnit.SECONDS);
+    driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
   }
 
   @Test

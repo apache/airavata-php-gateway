@@ -55,7 +55,7 @@
 @section('scripts')
 @parent
 <script>
-    $('.file-input').bind('change', function () {
+    $('.file-input').on('change', function () {
 
         var allowedFileSize = $("#allowedFileSize").val();
         var tooLargeFilenames = util.validateMaxUploadFileSize(this.files, allowedFileSize);

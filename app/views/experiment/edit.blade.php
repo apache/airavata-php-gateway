@@ -68,7 +68,7 @@
 {{ HTML::script('js/sharing/share.js') }}
 {{ HTML::script('js/util.js') }}
 <script>
-    $('.file-input').bind('change', function () {
+    $('.file-input').on('change', function () {
 
         var allowedFileSize = $("#allowedFileSize").val();
         var tooLargeFilenames = util.validateMaxUploadFileSize(this.files, allowedFileSize);
