@@ -1,0 +1,54 @@
+# The gateway on http://localhost:8080, with local fakes for Airavata, Keycloak and SMTP.
+# Sign in as admin1, reader1, user1 or provider1 with the password in app/tests/fakes/accounts.php.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports: ["${PGA_PORT:-8080}:80"]
+    depends_on:
+      fakes: {condition: service_healthy}
+      mail: {condition: service_started}
+    environment:
+      LOG_DEPRECATIONS_CHANNEL: single
+    volumes:
+      - ./docker/pga_config.docker.php:/var/www/portal/app/config/pga_config.php:ro
+      - shared:/shared
+      - storage:/var/www/portal/app/storage
+      - experiment-data:/var/www/experimentData
+
+  fakes:
+    build: &test-image
+      context: .
+      dockerfile: app/tests/fakes/Dockerfile
+    volumes: [shared:/shared]
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(fsockopen('127.0.0.1', 8930) && fsockopen('127.0.0.1', 8080) ? 0 : 1);"]
+      interval: 1s
+      retries: 30
+
+  mail:
+    image: axllent/mailpit
+    depends_on:
+      fakes: {condition: service_healthy}
+    environment:
+      MP_SMTP_TLS_CERT: /shared/server.pem
+      MP_SMTP_TLS_KEY: /shared/server.key
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+    volumes: [shared:/shared]
+
+  tests:
+    build: *test-image
+    profiles: [test]
+    depends_on: [web]
+    command: php app/tests/access/run.php
+    volumes:
+      - ./app/tests:/var/www/portal/app/tests
+      - shared:/shared
+      - storage:/var/www/portal/app/storage
+      - experiment-data:/var/www/experimentData
+
+volumes:
+  shared:
+  storage:
+  experiment-data:

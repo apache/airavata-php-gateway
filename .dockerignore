@@ -1,0 +1,6 @@
+.git
+vendor
+.env
+app/config/pga_config.php
+app/storage/*/*
+bootstrap/cache/*.php

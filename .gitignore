@@ -1,9 +1,6 @@
-/bootstrap/compiled.php
 /vendor
 composer.phar
-composer.lock
-.env.*.php
-.env.php
+.env
 .DS_Store
 Thumbs.db
 pga_config.php
@@ -15,3 +12,6 @@ pga_config.php
 .iws
 workspace.xml
 tasks.xml
+
+/app/tests/parity/baseline.json
+/app/tests/parity/output
