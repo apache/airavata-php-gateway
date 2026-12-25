@@ -12,6 +12,7 @@
         <h1>Request an allocation</h1>
 
 	    <form action="{{URL::to('/')}}/allocation-request" method="POST" role="form" enctype="multipart/form-data">
+	        @csrf
 
 	        <div class="form-group required">
 	            <label for="experiment-name" class="control-label">Total Allocation Request in Service Units</label>

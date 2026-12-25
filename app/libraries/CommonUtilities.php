@@ -94,6 +94,12 @@ class CommonUtilities
         }
     }
 
+    /** Gateway provider and administrator are independent roles: a provider who is also an administrator keeps every administrator option. */
+    public static function isOnlyGatewayProvider()
+    {
+        return Session::has("gateway-provider") && !Session::has("admin") && !Session::has("admin-read-only");
+    }
+
     /**
      * Create navigation bar
      * Used for all pages
@@ -103,7 +109,7 @@ class CommonUtilities
         $menus = array();
         if  ( Session::has('loggedin') && 
             ( Session::has('authorized-user') || Session::has('admin') || Session::has('admin-read-only')) &&
-              !Session::has("gateway-provider")
+              !self::isOnlyGatewayProvider()
             ) {
             $menus = array
             (
@@ -191,7 +197,7 @@ class CommonUtilities
         $active = "";
         if(Session::has('loggedin') && 
             (Session::has('authorized-user') || Session::has('admin') || Session::has('admin-read-only')) &&
-            !Session::has("gateway-provider")
+            !self::isOnlyGatewayProvider()
         ){
             if( Session::get("nav-active") == "storage")
                 $active = "active";
@@ -219,7 +225,7 @@ class CommonUtilities
                 $navbar .= CommonUtilities::get_notices_ui( $notices);
             }
 
-            if ( (Session::has("admin") || Session::has("admin-read-only")) && !Session::has("gateway-provider") )
+            if ( Session::has("admin") || Session::has("admin-read-only") )
                 $navbar .= '<li class="' . $active . '"><a href="' . URL::to("/") . '/admin/dashboard"><span class="glyphicon glyphicon-user"></span>Admin Dashboard</a></li>';
             else if ( Session::has("gateway-provider"))
                 $navbar .= '<li class="' . $active . '"><a href="' . URL::to("/") . '/admin/dashboard"><span class="glyphicon glyphicon-user"></span>Dashboard</a></li>';
@@ -324,12 +330,7 @@ class CommonUtilities
         </div><div class="slimScrollBar" style=""></div>
 
         <div class="slimScrollRail" style=""></div></div> <!-- / .notifications-list -->';
-        // NOTE: There is a legacy issue where gateway-provider users were also
-        // given the admin role.  To allow gateway-provider users to see
-        // notifications but not be able to manage them we have to check that
-        // the user doesn't have the gateway-provider role.
-        // if ( Session::has("admin") && !Session::has("gateway-provider"))
-        if ( Session::has("admin") && !Session::has("gateway-provider"))
+        if ( Session::has("admin") )
         {        
             $noticesUI .= '<a href="' . URL::to('/') . '/admin/dashboard/notices" class="notifications-link">Manage Notifications</a>';
         }

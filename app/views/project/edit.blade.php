@@ -27,6 +27,7 @@
     <h1>Edit Project</h1>
 
     <form action="edit" method="post" role="form">
+        @csrf
         <div class="form-group">
             <label for="project-name">Project Name</label>
             <input type="text"

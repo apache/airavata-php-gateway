@@ -10,6 +10,7 @@
 
 <div class="container" style="max-width: 80%;">
     <form action="{{URL::to('/')}}/experiment/browse" method="post" class="form-inline" role="form">
+        @csrf
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h3>Search for Experiments</h3>

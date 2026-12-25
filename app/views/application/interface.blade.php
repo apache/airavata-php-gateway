@@ -113,6 +113,7 @@
      aria-hidden="true" data-backdrop="static">
     <div class="modal-dialog">
         <form action="{{URL::to('/')}}/app/interface-edit" method="POST" id="edit-app-interface-form">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
@@ -140,6 +141,7 @@
      aria-hidden="true" data-backdrop="static">
     <div class="modal-dialog">
         <form action="{{URL::to('/')}}/app/interface-create" method="POST" id="create-app-interface-form">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
@@ -172,6 +174,7 @@
      aria-hidden="true" data-backdrop="static">
     <div class="modal-dialog">
         <form action="{{URL::to('/')}}/app/interface-clone" method="POST" id="clone-app-interface-form">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
@@ -212,6 +215,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/app/interface-delete" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Delete Confirmation Application Interface</h3>

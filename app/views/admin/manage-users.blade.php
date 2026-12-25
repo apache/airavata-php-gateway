@@ -35,6 +35,7 @@
         <div class="container-fluid">
             <div class="col-md-12">
                 <form action="{{URL::to('/') }}/admin/dashboard/users" method="post" role="form">
+                    @csrf
                     <div class="row">
                         <div class="col-md-6">
                             <h3>Users :</h3>

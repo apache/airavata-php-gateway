@@ -73,6 +73,9 @@ class AccountController extends BaseController
 
     public function loginView()
     {
+        if (Input::get("status") !== "failed") { // the desktop client also comes here after a wrong password
+            Session::forget("desktop-login");
+        }
         // If user already logged in, redirect to home
         if(CommonUtilities::id_in_session()){
             return Redirect::to("home");
@@ -99,6 +102,7 @@ class AccountController extends BaseController
 
     public function loginDesktopView()
     {
+        Session::put("desktop-login", true);
         // Only support for one password option
         $auth_password_option = CommonUtilities::getAuthPasswordOption();
         // Support for many external identity providers (authorization code auth flow)
@@ -195,8 +199,7 @@ class AccountController extends BaseController
                     $refreshToken, $expirationTime);
             }
 
-            return Redirect::to("account/dashboard" . "?status=less_privileged&code=".$accessToken . "&username=".$username
-                . "&refresh_code=" . $refreshToken . "&valid_time=" . $expirationTime);
+            return $this->redirectAfterLogin("account/dashboard", "less_privileged", $username, $accessToken, $refreshToken, $expirationTime);
         }
 
     }
@@ -293,8 +296,7 @@ class AccountController extends BaseController
             return $this->initializeWithAiravata($username, $userEmail, $firstName, $lastName, $accessToken, $refreshToken, $expirationTime);
         }
 
-        return Redirect::to("account/dashboard" . "?status=less_privileged&code=".$accessToken . "&username=".$username
-            . "&refresh_code=" . $refreshToken . "&valid_time=" . $expirationTime);
+        return $this->redirectAfterLogin("account/dashboard", "less_privileged", $username, $accessToken, $refreshToken, $expirationTime);
 
     }
 
@@ -338,21 +340,21 @@ class AccountController extends BaseController
         $auto_provisioned_accounts = URPUtilities::setup_auto_provisioned_accounts();
         // Log::debug("auto_provisioned_accounts", array($auto_provisioned_accounts));
 
-        if(Session::has("admin") || Session::has("admin-read-only") || Session::has("gateway-provider")){
-            $response = Redirect::to("admin/dashboard". "?status=ok&code=".$accessToken . "&username=".$username
-                . "&refresh_code=" . $refreshToken . "&valid_time=" . $validTime);
-            if (!empty($auto_provisioned_accounts)) {
-                $response = $response->with("auto_provisioned_accounts", $auto_provisioned_accounts);
-            }
-            return $response;
-        }else{
-            $response = Redirect::to("account/dashboard". "?status=ok&code=".$accessToken ."&username=".$username
-                . "&refresh_code=" . $refreshToken . "&valid_time=" . $validTime);
-            if (!empty($auto_provisioned_accounts)) {
-                $response = $response->with("auto_provisioned_accounts", $auto_provisioned_accounts);
-            }
-            return $response;
+        $isAdministrator = Session::has("admin") || Session::has("admin-read-only") || Session::has("gateway-provider");
+        $response = $this->redirectAfterLogin($isAdministrator ? "admin/dashboard" : "account/dashboard", "ok", $username, $accessToken, $refreshToken, $validTime);
+        if (!empty($auto_provisioned_accounts)) {
+            $response = $response->with("auto_provisioned_accounts", $auto_provisioned_accounts);
         }
+        return $response;
+    }
+
+    /** The desktop client, which starts at login-desktop, reads its tokens from the address. */
+    private function redirectAfterLogin($path, $status, $username, $accessToken, $refreshToken, $expirationTime)
+    {
+        if (Session::pull("desktop-login")) {
+            return Redirect::to("$path?status=$status&code=$accessToken&username=$username&refresh_code=$refreshToken&valid_time=$expirationTime");
+        }
+        return Redirect::to("$path?status=$status&username=$username");
     }
 
     public function forgotPassword()

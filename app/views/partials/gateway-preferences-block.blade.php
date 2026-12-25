@@ -109,6 +109,7 @@
                                         <div class="app-compute-resource-preferences-block">
                                             <form class="set-cr-preference" action="{{URL::to('/')}}/gp/update-crp"
                                                   method="POST">
+                                                @csrf
                                                 <input type="hidden" name="gatewayId" id="gatewayId"
                                                        value="{{$gp->gatewayId}}">
                                                 <input type="hidden" name="computeResourceId"
@@ -174,6 +175,7 @@
                                         <div class="app-compute-resource-preferences-block">
                                             <form class="set-sr-preference" action="{{URL::to('/')}}/gp/update-srp"
                                                   method="POST">
+                                                @csrf
                                                 <input type="hidden" name="gatewayId" id="gatewayId"
                                                        value="{{$gp->gatewayId}}">
                                                 <input type="hidden" name="storageResourceId"
@@ -202,6 +204,7 @@
                     </div>
                     <div class="panel panel-default panel-body">
                         <form action="{{URL::to('/')}}/gp/update-idp" method="POST">
+                            @csrf
                             <input type="hidden" name="gatewayId" id="gatewayId"
                                    value="{{$gp->gatewayId}}">
                             <br/>
@@ -271,6 +274,7 @@
                                         <div class="app-data-storage-preferences-block">
                                             <form action="{{URL::to('/')}}/gp/update-dsp"
                                                   method="POST">
+                                                @csrf
                                                 <input type="hidden" name="gatewayId" id="gatewayId"
                                                        value="{{$gp->gatewayId}}">
                                                 <input type="hidden" name="dataStorageId"

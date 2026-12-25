@@ -195,6 +195,7 @@
 <div class="add-compute-resource-block hide">
     <div class="well">
         <form action="{{URL::to('/')}}/gp/add-crp" method="POST">
+            @csrf
             <input type="hidden" name="gatewayId" id="gatewayId" value="">
 
             <div class="input-group">
@@ -214,6 +215,7 @@
 <div class="add-data-storage-preference-block hide">
     <div class="well">
         <form action="{{URL::to('/')}}/gp/add-srp" method="POST">
+            @csrf
             <input type="hidden" name="gatewayId" id="gatewayId" value="">
 
             <div class="input-group">
@@ -237,7 +239,8 @@
      aria-hidden="true" data-backdrop="static" >
     <div class="modal-dialog">
         <div class="modal-content">
-            <form action="{{URL::to('/')}}/admin/update-gateway-request" id="update-gateway-request" method="GET">
+            <form action="{{URL::to('/')}}/admin/update-gateway-request" id="update-gateway-request" method="POST">
+                @csrf
             
                 <div class="modal-header">
                     <button type="button" class="close update-gateway-request-close-modal" data-dismiss="modal" aria-label="Close" ><span
@@ -350,7 +353,8 @@
      aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form action="{{URL::to('/')}}/admin/update-gateway-request" method="GET">
+            <form action="{{URL::to('/')}}/admin/update-gateway-request" method="POST">
+                @csrf
             
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
@@ -382,6 +386,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/gp/remove-cr" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Remove Compute Resource Confirmation</h3>
@@ -411,6 +416,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/gp/remove-sr" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Remove Storage Resource Confirmation</h3>
@@ -784,7 +790,7 @@
 
         $.ajax({
             url: "{{URL::to('/')}}/admin/update-gateway-request",
-            method: "GET",
+            method: "POST",
             data: updateGatewayData,
             dataType: 'json'
         }).done( function( data){

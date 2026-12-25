@@ -56,6 +56,7 @@ button.add-user-cr {
                 <div class="panel-body">
                     <form class="set-cr-preference" action="{{URL::to('/')}}/account/update-user-crp"
                           method="POST">
+                        @csrf
                         <input type="hidden" name="gatewayId" id="gatewayId"
                                value="{{$userResourceProfile->gatewayID}}">
                         <input type="hidden" name="computeResourceId"
@@ -79,6 +80,7 @@ button.add-user-cr {
 <div class="add-user-compute-resource-block hide">
     <div class="well">
         <form action="{{URL::to('/')}}/account/add-user-crp" method="POST">
+            @csrf
             <input type="hidden" name="gatewayId" id="gatewayId" value="{{$userResourceProfile->gatewayID}}">
 
             <div id="user-cr-select-input-group" class="input-group">
@@ -100,6 +102,7 @@ button.add-user-cr {
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/account/delete-user-crp" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Remove Compute Resource Account Confirmation</h3>

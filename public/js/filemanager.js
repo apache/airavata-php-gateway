@@ -17,6 +17,10 @@ function add_msg(msg, context, type) {
 }
 
 // -------------------------------------------------- BROWSE
+function escape_html(text) {
+    return $('<div />').text(text).html().replace(/"/g, '&quot;');
+}
+
 /**
  * set breadcrumb according to PATH.
  */
@@ -28,9 +32,9 @@ function set_breadcrumb() {
     for (var i = 0; i < parts.length; i++) {
         if (i != parts.length - 1) {
             link += i == 0 ? parts[i] : '/' + parts[i];
-            html += '<li><a href="' + link + '">' + parts[i] + '</a></li>';
+            html += '<li><a href="' + escape_html(link) + '">' + escape_html(parts[i]) + '</a></li>';
         } else {
-            html += '<li class="active">' + parts[i] + '</li>';
+            html += '<li class="active">' + escape_html(parts[i]) + '</li>';
         }
     }
     $('ol#breadcrumb').html(html);
@@ -50,7 +54,7 @@ function browse(path) {
         url: "../files/get",
         cache: false,
         dataType: 'json',
-        data:{ path:path},
+        data: { path: path, expId: EXPERIMENT_ID },
         success: function (result) {
             if (result.status)
                 show_content(path, result.files);
@@ -94,10 +98,11 @@ function show_table(files){
         var icon_class, name_link;
         if (f.folder) {
             icon_class = 'glyphicon glyphicon-folder-open';
-            name_link = '<a href="#" onclick=dir_click(' + JSON.stringify(f.link) + ')>&nbsp;' + f.name + "</a>";
+            name_link = '<a href="#" onclick="dir_click(' + escape_html(JSON.stringify(f.link)) + ')">&nbsp;' + escape_html(f.name) + "</a>";
         } else {
             icon_class = 'glyphicon glyphicon-save-file';
-            name_link = '<a href="../download?path=' + encodeURIComponent(f.link) + '">&nbsp;' + f.name + '</a>';
+            name_link = '<a href="../download?path=' + encodeURIComponent(f.link)
+                + (EXPERIMENT_ID ? '&expId=' + encodeURIComponent(EXPERIMENT_ID) : '') + '">&nbsp;' + escape_html(f.name) + '</a>';
         }
 
         html += '<tr>'

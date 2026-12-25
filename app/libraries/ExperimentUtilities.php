@@ -67,7 +67,7 @@ class ExperimentUtilities
      * List the experiment's input files
      * @param $experiment
      */
-    public static function list_input_files($experimentInputs)
+    public static function list_input_files($experimentInputs, $experimentId)
     {
         //$experimentInputs = $experiment->experimentInputs;
 
@@ -98,15 +98,14 @@ class ExperimentUtilities
 
                     $path = parse_url($currentInputPath)['path'];
                     if(file_exists($path)){
-                        echo '<p>' . $input->name . ':&nbsp;<a target="_blank" href="' . URL::to("/") . '/download/?id='
-                            . $input->value . '">' . $fileName . ' <span class="glyphicon glyphicon-new-window"></span></a></p>';
+                        echo '<p>' . $input->name . ':&nbsp;' . self::download_link(array('id' => $input->value), $experimentId, $fileName) . '</p>';
                     } else {
-                        echo '<p>' . $input->name . ':&nbsp;' . $fileName . self::FILE_UNAVAILABLE_ICON_TOOLTIP;
+                        echo '<p>' . $input->name . ':&nbsp;' . htmlspecialchars($fileName) . self::FILE_UNAVAILABLE_ICON_TOOLTIP;
                     }
 
                 }else if($input->type == DataType::URI_COLLECTION) {
                     if ($input->value) {
-                        $optFilesHtml = $optFilesHtml . ExperimentUtilities::get_uri_collection_value_display($input->value);
+                        $optFilesHtml = $optFilesHtml . ExperimentUtilities::get_uri_collection_value_display($input->value, $experimentId);
                     }
 
                 } elseif ($input->type == DataType::STRING || $input->type == DataType::INTEGER
@@ -120,7 +119,13 @@ class ExperimentUtilities
         }
     }
 
-    private static function get_uri_collection_value_display($value) {
+    private static function download_link($file, $experimentId, $fileName) {
+        return '<a target="_blank" href="' . URL::to("/") . '/download/?'
+            . htmlspecialchars(http_build_query($file + array("expId" => $experimentId))) . '">' . htmlspecialchars($fileName)
+            . ' <span class="glyphicon glyphicon-new-window"></span></a>';
+    }
+
+    private static function get_uri_collection_value_display($value, $experimentId) {
 
         $displayHtml = "";
         $uriList = $value;
@@ -143,10 +148,9 @@ class ExperimentUtilities
 
             $path = parse_url($currentInputPath)['path'];
             if(file_exists($path)){
-                $displayHtml = $displayHtml . '<a target="_blank" href="' . URL::to("/") . '/download/?id='
-                    . $uri . '">' . $fileName . ' <span class="glyphicon glyphicon-new-window"></span></a>&nbsp;';
+                $displayHtml = $displayHtml . self::download_link(array('id' => $uri), $experimentId, $fileName) . '&nbsp;';
             } else {
-                $displayHtml = $displayHtml . $fileName . self::FILE_UNAVAILABLE_ICON_TOOLTIP;
+                $displayHtml = $displayHtml . htmlspecialchars($fileName) . self::FILE_UNAVAILABLE_ICON_TOOLTIP;
             }
         }
         return $displayHtml;
@@ -156,7 +160,7 @@ class ExperimentUtilities
      * List the process's input files
      * @param $experiment
      */
-    public static function list_process_input_files($processInputs)
+    public static function list_process_input_files($processInputs, $experimentId)
     {
         $order = array();
         foreach ($processInputs as $index => $input) {
@@ -172,8 +176,7 @@ class ExperimentUtilities
                 if(!ExperimentUtilities::endsWith($dataRoot, "/"))
                     $dataRoot = $dataRoot . "/";
                 $filePath = str_replace($dataRoot, "", parse_url($input->value, PHP_URL_PATH));
-                echo '<p>' . $input->name . ':&nbsp;<a target="_blank" href="' . URL::to("/")
-                    . '/download/?path=' . $filePath . '">' . basename($filePath) . ' <span class="glyphicon glyphicon-new-window"></span></a></p>';
+                echo '<p>' . $input->name . ':&nbsp;' . self::download_link(array('path' => $filePath), $experimentId, basename($filePath)) . '</p>';
             }elseif ($input->type == DataType::STRING || $input->type == DataType::INTEGER
                 || $input->type == DataType::FLOAT) {
                 echo '<p>' . $input->name . ': ' . $input->value . '</p>';
@@ -185,7 +188,7 @@ class ExperimentUtilities
      * List the process's output files
      * @param $experiment
      */
-    public static function list_process_output_files($outputs, $status){
+    public static function list_process_output_files($outputs, $status, $experimentId){
         if ($status != ProcessState::COMPLETED)
             echo "Process hasn't completed. Process Status is : " . ProcessState::$__names[ $status] . '<br/>';
 
@@ -198,11 +201,10 @@ class ExperimentUtilities
                 $filePath = parse_url($output->value, PHP_URL_PATH);
                 if(file_exists($filePath)){
                     $filePath = str_replace($dataRoot, "", parse_url($output->value, PHP_URL_PATH));
-                    echo '<p>' . $output->name . ':&nbsp;<a target="_blank" href="' . URL::to("/")
-                        . '/download/?path=' . $filePath . '">' . basename($filePath) . ' <span class="glyphicon glyphicon-new-window"></span></a></p>';
+                    echo '<p>' . $output->name . ':&nbsp;' . self::download_link(array('path' => $filePath), $experimentId, basename($filePath)) . '</p>';
                 }
             } elseif ($output->type == DataType::URI_COLLECTION) {
-                echo '<p>' . $output->name . ': ' . ExperimentUtilities::get_uri_collection_value_display($output->value) . ' </p>';
+                echo '<p>' . $output->name . ': ' . ExperimentUtilities::get_uri_collection_value_display($output->value, $experimentId) . ' </p>';
             } elseif ($output->type == DataType::STRING) {
                 echo '<p>' . $output->value . '</p>';
             }
@@ -246,6 +248,22 @@ class ExperimentUtilities
             CommonUtilities::print_error_message('Exception: ' . $e->getMessage() . '</p>');
         }
 
+    }
+
+    /** The same rule as the summary page; Airavata checks it too, except for administrators. */
+    public static function user_can_read($experiment)
+    {
+        if ($experiment->gatewayId != Session::get("gateway_id") && !Session::has("super-admin")) {
+            return false;
+        }
+        return $experiment->userName === Session::get("username") || Session::has("admin") || Session::has("admin-read-only")
+            || SharingUtilities::userCanRead(Session::get("username"), $experiment->experimentId);
+    }
+
+    public static function user_can_write($experiment)
+    {
+        return $experiment->userName === Session::get("username") || Session::has("admin")
+            || SharingUtilities::userCanWrite(Session::get("username"), $experiment->experimentId);
     }
 
     /**
@@ -644,6 +662,33 @@ class ExperimentUtilities
     }
 
 
+    /** Copies an input file of another experiment to the current experiment directory; null if it is not available. */
+    private static function copy_input_file($uri, $sourceExperimentId)
+    {
+        $source = StoredFile::findDataProduct($uri, $sourceExperimentId);
+        if ($source === null) {
+            Log::warning("Input file no longer available: " . $uri);
+            return null;
+        }
+        $copy = ExperimentUtilities::$experimentPath . basename($source);
+        copy($source, $copy);
+
+        $dataReplicationModel = new DataReplicaLocationModel();
+        $dataReplicationModel->storageResourceId = Config::get("pga_config.airavata")["gateway-data-store-resource-id"];
+        $dataReplicationModel->replicaName = basename($copy) . " gateway data store copy";
+        $dataReplicationModel->replicaLocationCategory = ReplicaLocationCategory::GATEWAY_DATA_STORE;
+        $dataReplicationModel->replicaPersistentType = ReplicaPersistentType::TRANSIENT;
+        $dataReplicationModel->filePath = "file://" . $_SERVER['SERVER_NAME'] . ":" . $copy;
+
+        $dataProductModel = new DataProductModel();
+        $dataProductModel->gatewayId = Config::get("pga_config.airavata")["gateway-id"];
+        $dataProductModel->ownerName = Session::get("username");
+        $dataProductModel->productName = basename($copy);
+        $dataProductModel->dataProductType = DataProductType::FILE;
+        $dataProductModel->replicaLocations[] = $dataReplicationModel;
+        return Airavata::registerDataProduct(Session::get('authz-token'), $dataProductModel);
+    }
+
     /**
      * Clone the experiment with the given ID
      * @param $expId
@@ -668,50 +713,12 @@ class ExperimentUtilities
 
             ExperimentUtilities::create_experiment_folder_path($experiment->projectId, $experiment->experimentName);
 
-            $hostName = $_SERVER['SERVER_NAME'];
-
             foreach ($experimentInputs as $experimentInput) {
                 if ($experimentInput->type == DataType::URI) {
-                    $hostPathConstant = 'file://' . $hostName . ':';
-                    $dataProductModel = Airavata::getDataProduct(Session::get('authz-token'), $experimentInput->value);
-                    $currentInputPath = "";
-                    foreach ($dataProductModel->replicaLocations as $rp) {
-                        if($rp->replicaLocationCategory == ReplicaLocationCategory::GATEWAY_DATA_STORE){
-                            $currentInputPath = $rp->filePath;
-                            break;
-                        }
-                    }
-                    $currentInputPath = str_replace($hostPathConstant, '', $currentInputPath);
-                    $parts = explode('/', rtrim($currentInputPath, '/'));
-                    $fileName = array_pop($parts);
-                    $newInputPath = ExperimentUtilities::$experimentPath . $fileName;
-                    if(parse_url($currentInputPath)){
-                        $currentInputPath = parse_url($currentInputPath, PHP_URL_PATH);
-                    }
-                    if (file_exists($currentInputPath)) {
-                        copy($currentInputPath, $newInputPath);
-                        $dataProductModel = new DataProductModel();
-                        $dataProductModel->gatewayId = Config::get("pga_config.airavata")["gateway-id"];
-                        $dataProductModel->ownerName = Session::get("username");
-                        $dataProductModel->productName = basename($newInputPath);
-                        $dataProductModel->dataProductType = DataProductType::FILE;
-
-                        $dataReplicationModel = new DataReplicaLocationModel();
-                        $dataReplicationModel->storageResourceId = Config::get("pga_config.airavata")["gateway-data-store-resource-id"];
-                        $dataReplicationModel->replicaName = basename($newInputPath) . " gateway data store copy";
-                        $dataReplicationModel->replicaLocationCategory = ReplicaLocationCategory::GATEWAY_DATA_STORE;
-                        $dataReplicationModel->replicaPersistentType = ReplicaPersistentType::TRANSIENT;
-                        $hostName = $_SERVER['SERVER_NAME'];
-                        $dataReplicationModel->filePath = "file://" . $hostName . ":" . $newInputPath;
-
-                        $dataProductModel->replicaLocations[] = $dataReplicationModel;
-                        $uri = Airavata::registerDataProduct(Session::get('authz-token'), $dataProductModel);
-                        $experimentInput->value = $uri;
-                    } else {
-                        Log::warning("Input file no longer available at " . $currentInputPath);
-                        $experimentInput->value = null;
-                    }
-
+                    $experimentInput->value = self::copy_input_file($experimentInput->value, $expId);
+                } elseif ($experimentInput->type == DataType::URI_COLLECTION && $experimentInput->value) {
+                    $copies = array_map(fn ($uri) => self::copy_input_file($uri, $expId), explode(",", $experimentInput->value));
+                    $experimentInput->value = implode(",", array_filter($copies));
                 }
             }
             $experiment->userConfigurationData->experimentDataDir = ExperimentUtilities::$experimentPath;
@@ -981,7 +988,7 @@ class ExperimentUtilities
      *
     */
 
-    public static function list_output_files($outputs, $status, $process)
+    public static function list_output_files($outputs, $status, $experimentId)
     {
         if ( $status != ExperimentState::COMPLETED)
             echo "Experiment hasn't completed. Experiment Status is : " .  ExperimentState::$__names[ $status] . '<br/>';
@@ -1002,20 +1009,16 @@ class ExperimentUtilities
                         $path = parse_url($currentOutputPath)['path'];
                         $fileName = basename($currentOutputPath);
                         if(file_exists($path)){
-                            echo '<p>' . $output->name . ':&nbsp;<a target="_blank" href="' . URL::to("/")
-                                . '/download/?id=' . urlencode($output->value) . '">' . $fileName
-                                . ' <span class="glyphicon glyphicon-new-window"></span></a></p>';
+                            echo '<p>' . $output->name . ':&nbsp;' . self::download_link(array('id' => $output->value), $experimentId, $fileName) . '</p>';
                         } else {
-                            echo '<p>' . $output->name . ':&nbsp;' . $fileName . self::FILE_UNAVAILABLE_ICON_TOOLTIP . ' </p>';
+                            echo '<p>' . $output->name . ':&nbsp;' . htmlspecialchars($fileName) . self::FILE_UNAVAILABLE_ICON_TOOLTIP . ' </p>';
                         }
                     }else {
                         $fileName = basename($output->value);
                         if(file_exists($path)){
-                            echo '<p>' . $output->name . ':&nbsp;<a target="_blank" href="' . URL::to("/")
-                                . '/download/?id=' . urlencode($output->value) . '">' . $fileName
-                                . ' <span class="glyphicon glyphicon-new-window"></span></a></p>';
+                            echo '<p>' . $output->name . ':&nbsp;' . self::download_link(array('id' => $output->value), $experimentId, $fileName) . '</p>';
                         } else {
-                            echo '<p>' . $output->name . ':&nbsp;' . $fileName . self::FILE_UNAVAILABLE_ICON_TOOLTIP . ' </p>';
+                            echo '<p>' . $output->name . ':&nbsp;' . htmlspecialchars($fileName) . self::FILE_UNAVAILABLE_ICON_TOOLTIP . ' </p>';
                         }
                     }
                 }
@@ -1024,7 +1027,7 @@ class ExperimentUtilities
                     echo '<p>' . $output->name . ': ' . substr($output->value, 12) . '</p>';
                 }
             } elseif ($output->type == DataType::URI_COLLECTION) {
-                echo '<p>' . $output->name . ': ' . ExperimentUtilities::get_uri_collection_value_display($output->value) . ' </p>';
+                echo '<p>' . $output->name . ': ' . ExperimentUtilities::get_uri_collection_value_display($output->value, $experimentId) . ' </p>';
             } else
                 echo 'output : ' . $output;
         }

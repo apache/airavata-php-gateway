@@ -41,6 +41,7 @@
     @endif
 
     <form action="create" method="post" role="form">
+        @csrf
 
         @if( Session::has('username_exists'))
         {{ CommonUtilities::print_error_message('The username you entered is already in use. Please select another.') }}

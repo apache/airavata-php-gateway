@@ -5,6 +5,7 @@ class ApplicationController extends BaseController {
 	public function __construct()
 	{
 		$this->middleware('verifyadmin');
+		$this->middleware('verifyeditadmin')->except(['showAppModuleView', 'showAppInterfaceView', 'showAppDeploymentView']);
 		Session::put("nav-active", "app-catalog");
 	}
 

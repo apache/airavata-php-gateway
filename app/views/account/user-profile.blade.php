@@ -36,6 +36,7 @@
     <div class="row">
         <div class="col-md-6 col-md-offset-3">
             <form action="{{ URL::to("account/user-profile") }}" method="post" role="form">
+                @csrf
 
                 <div class="form-group">
                     <label class="control-label">Email</label>

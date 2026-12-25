@@ -55,6 +55,7 @@ button.add-user-sr {
                 <div class="panel-body">
                     <form class="set-sr-preference" action="{{URL::to('/')}}/account/update-user-srp"
                           method="POST">
+                        @csrf
                         <input type="hidden" name="gatewayId" id="gatewayId"
                                value="{{$userResourceProfile->gatewayID}}">
                         <input type="hidden" name="storageResourceId"
@@ -78,6 +79,7 @@ button.add-user-sr {
 <div class="add-user-storage-resource-block hide">
     <div class="well">
         <form action="{{URL::to('/')}}/account/add-user-srp" method="POST">
+            @csrf
             <input type="hidden" name="gatewayId" id="gatewayId" value="{{$userResourceProfile->gatewayID}}">
 
             <div id="user-sr-select-input-group" class="input-group">
@@ -99,6 +101,7 @@ button.add-user-sr {
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/account/delete-user-srp" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Remove Storage Resource Account Confirmation</h3>

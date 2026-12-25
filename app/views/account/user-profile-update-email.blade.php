@@ -42,6 +42,7 @@
             </p>
 
             <form action="{{ URL::to("account/user-profile-update-email") }}" method="post" role="form">
+                @csrf
 
                 <div class="form-group required">
                     <label class="control-label">Email</label>

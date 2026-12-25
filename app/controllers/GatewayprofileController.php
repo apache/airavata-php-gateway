@@ -5,6 +5,7 @@ class GatewayprofileController extends BaseController {
 	public function __construct()
 	{
 		$this->middleware('verifyadmin');
+		$this->middleware('verifyeditadmin')->except(['browseView']);
 		Session::put("nav-active", "gateway-profile");
 	}
 

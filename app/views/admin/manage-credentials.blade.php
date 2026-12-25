@@ -42,6 +42,7 @@
                     </div>
                     <div class="panel-body">
                         <form id="new-ssh-form-submit" class="form-inline" action="{{URL::to('/')}}/admin/create-ssh-token" method="post">
+                            @csrf
                             <div id="credential-description-form-group" class="form-group">
                                 <label for="credential-description" class="sr-only">Description for new SSH key</label>
                                 <input type="text" id="credential-description" name="description" class="form-control" placeholder="Description" required/>
@@ -192,6 +193,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/admin/remove-ssh-token" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center" id="delete-credential-modal-title">Delete SSH Public Key</h3>
@@ -217,6 +219,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/admin/remove-pwd-token" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center" id="delete-pwd-modal-title">Delete Password Credential</h3>
@@ -256,6 +259,7 @@
             <div class="modal-body">
 
                 <form role="form" id="register-pwd-form" action="{{URL::to('/')}}/admin/create-pwd-token" method="POST">
+                    @csrf
                     <div class="form-group">
                         <label for="username">Username</label>
                         <input type="text" class="form-control" required="required"

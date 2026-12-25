@@ -21,6 +21,10 @@ $title = Session::get("portal-title");
 
 <body>
 
+@if (Session::has("page-expired"))
+    {{ CommonUtilities::print_error_message("The page had expired. Please try again.") }}
+@endif
+
 <!--  PGA UI lies here. Do not touch. -->
 <style>
 .content-area{

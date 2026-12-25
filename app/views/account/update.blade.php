@@ -40,7 +40,8 @@
                         @endforeach
                     @endif
 
-                    <form id="add-tenant-form" action="{{ URL::to('/') }}/provider/update-details?updateRequest=true">
+                    <form id="add-tenant-form" action="{{ URL::to('/') }}/provider/update-details?updateRequest=true" method="POST">
+                        @csrf
                         <div class="col-md-12 text-center" style="margin-top:20px;">
                             <h3>Update your Gateway details now!</h3>
                         </div>

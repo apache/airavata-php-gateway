@@ -114,6 +114,11 @@ class AdminUtilities
         return $gatewayApprovalStatusObject::$__names;
     }
 
+    public static function user_can_change_gateway( $gateway)
+    {
+        return Session::has("admin") || $gateway->requesterUsername === Session::get("username");
+    }
+
     public static function update_form( $gatewayId, $gatewayData){
 
         if( isset( $gatewayData["updateRequest"])) {

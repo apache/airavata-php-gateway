@@ -32,6 +32,9 @@
 
 
         @if( Session::has('new-gateway-provider') )
+            @if( Session::has('admin') || Session::has('admin-read-only') )
+                @include('partials/dashboard-options')
+            @endif
             <div style="margin-top:50px;" class="col-md-12">
             @if( Session::has("existing-gateway-provider") )
                 <h3>List of Requested Gateways</h3>
@@ -77,9 +80,12 @@
                                         -->
                                     </div>
                                 @elseif( $gateway["approvalStatus"] == "REQUESTED" || $gateway["approvalStatus"] == "APPROVED")
-                                    <a href="{{URL::to('/')}}/admin/update-gateway-request?internal_gateway_id={{$internalGatewayId}}&gateway_id={{$gateway['gatewayInfo']->gatewayId}}&cancelRequest=true">
-                                        <button type="button" class="btn btn-danger">Cancel Request</button>
-                                    </a>
+                                    <form action="{{URL::to('/')}}/admin/update-gateway-request" method="POST" style="display: inline">
+                                        @csrf
+                                        <input type="hidden" name="internal_gateway_id" value="{{$internalGatewayId}}"/>
+                                        <input type="hidden" name="gateway_id" value="{{$gateway['gatewayInfo']->gatewayId}}"/>
+                                        <button type="submit" name="cancelRequest" value="true" class="btn btn-danger">Cancel Request</button>
+                                    </form>
                                     @if( $gateway["approvalStatus"] == "APPROVED")
                                         <a href="{{URL::to('/')}}/account/update-gateway?gateway-id={{$internalGatewayId}}&updateRequest=true">
                                             <button type="button" class="gateway-update-button btn btn-default">Update Request</button>
@@ -122,7 +128,8 @@
 
             <div class="row @if(! $errors->any())hide @endif gateway-request-form">
                 <div class="col-md-offset-2 col-md-8">
-                    <form id="request-tenant-form" action="{{ URL::to('/') }}/provider/request-gateway">
+                    <form id="request-tenant-form" action="{{ URL::to('/') }}/provider/request-gateway" method="POST">
+                        @csrf
                         <div class="col-md-12 text-center" style="margin-top:20px;">
                             <h3>Request your gateway now!</h3>
                         </div>
@@ -210,7 +217,8 @@
                 Are you sure, you want to deactivate this Gateway? This action cannot be undone.
               </div>
               <div class="modal-footer">
-                <form action="{{URL::to('/')}}/admin/update-gateway-request?status=3" method="GET">
+                <form action="{{URL::to('/')}}/admin/update-gateway-request?status=3" method="POST">
+                    @csrf
                     <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
                     <input type="hidden" id="deactivateGatewayId" name="gateway_id" value=""/>
                     <input type="hidden" id="deactivateInternalGatewayId" name="internal_gateway_id" value=""/>
@@ -221,186 +229,7 @@
           </div>
         </div>
         @elseif( Session::has('authorized-user') || Session::has('admin') || Session::has('admin-read-only') )
-        <div class="row text-center breathing-space">
-            <h1>Gateway: {{Session::get("gateway_id")}}</h1>
-            <h3>Let's get started!</h3>
-        </div>
-        @if (Session::has('auto_provisioned_accounts'))
-            @include('partials/auto-provisioned-accounts', array("auto_provisioned_accounts" => Session::get('auto_provisioned_accounts')))
-        @endif
-        <div class="row text-center admin-options">
-
-            <div class="row well">
-
-                <h3>See what's happening in your projects</h3>
-
-                <a href="{{URL::to('/')}}/project/browse">
-                    <div class="@if( Session::has('admin') || Session::has('admin-read-only')) col-md-4 @else col-md-6 @endif well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-off console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Browse Projects</h4>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="{{URL::to('/')}}/experiment/browse">
-                    <div class="@if( Session::has('admin') || Session::has('admin-read-only')) col-md-4 @else col-md-6 @endif well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-tasks console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Browse Experiments</h4>
-                        </div>
-                    </div>
-                </a>
-
-                @if( Session::has('admin') || Session::has('admin-read-only'))
-                <a href="{{URL::to('/')}}/admin/dashboard/experiments">
-                    <div class="col-md-4  well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-stats console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Experiment Statistics</h4>
-                        </div>
-                    </div>
-                </a>
-                @endif
-            </div>
-
-            @if( Session::has('admin') || Session::has('admin-read-only') )
-
-            <div class="row well">
-
-                <h3>Manage Users Access</h3>
-                <a href="{{URL::to('/')}}/admin/dashboard/users">
-                    <div class="col-md-4 col-md-offset-4 well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-user  console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Browse Users</h4>
-                        </div>
-                    </div>
-                </a>
-
-            </div>
-
-            <div class="row well">
-
-                <h3>Manage Computing and Storage Resources and Preferences for your Gateway</h3>
-
-                <a href="{{URL::to('/')}}/cr/browse">
-                    <div class=" col-md-3 well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-briefcase  console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Compute Resources</h4>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="{{URL::to('/')}}/admin/dashboard/gateway">
-                    <div class=" col-md-3 well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-sort console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Gateway Management</h4>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="{{URL::to('/')}}/sr/browse">
-                    <div class=" col-md-3 well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-folder-open console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Storage Resources</h4>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="{{URL::to('/')}}/admin/dashboard/credential-store">
-                    <div class=" col-md-3 well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-lock console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Credential Store</h4>
-                        </div>
-                    </div>
-                </a>
-
-            </div>
-
-            <div class="row well">
-
-                <h3>Manage Application Modules, Interfaces and Deployments</h3>
-                <a href="{{URL::to('/')}}/app/module">
-                    <div class="col-md-4 well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-th-large console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Browse Application Modules</h4>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="{{URL::to('/')}}/app/interface">
-                    <div class="col-md-4 well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-phone console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Browse Application Interfaces</h4>
-                        </div>
-                    </div>
-                </a>
-
-                <a href="{{URL::to('/')}}/app/deployment">
-                    <div class="col-md-4 well">
-                        <div class="col-md-12">
-                            <span class="glyphicon glyphicon-random console-icon"></span>
-                        </div>
-                        <div class="col-md-12">
-                            <h4>Browse Application Deployments</h4>
-                        </div>
-                    </div>
-                </a>
-                @endif
-
-                
-                <!--
-                <div class=" col-md-4">
-                    <div class="col-md-12">
-                        <span class="glyphicon glyphicon-list-alt console-icon"></span>
-                    </div>
-                    <div class="col-md-12">
-                        Reports
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-4">
-                    <div class="col-md-12">
-                        <span class="glyphicon glyphicon-question-sign console-icon"></span>
-                    </div>
-                    <div class="col-md-12">
-                        Support
-                    </div>
-                </div>
-            </div>
-            -->
-
-        </div>
-    </div>
+        @include('partials/dashboard-options')
     @else
     <div>
         <div class="row text-center breathing-space">

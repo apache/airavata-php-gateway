@@ -38,8 +38,10 @@
 
 <script type="text/javascript">
 
+    var PATH = {{ json_encode($path, JSON_HEX_TAG) }};
+    var EXPERIMENT_ID = {{ json_encode($experimentId, JSON_HEX_TAG) }}; // through which the files of another user are read
+
     $(document).ready(function () {
-        var PATH = "{{$path}}";
         browse(PATH);
     });
 

@@ -64,6 +64,7 @@
                 {{--</div>--}}
                 <div class="add-role col-md-6">
                     <form role="form" action="{{URL::to('/')}}/admin/add-role" method="POST" class="add-role-form">
+                        @csrf
                         <div class="form-group">
                             <label>Enter Role Name</label>
                             <input type="text" name="role" class="form-control"/>
@@ -96,6 +97,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/admin/delete-role" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Delete Role Confirmation</h3>

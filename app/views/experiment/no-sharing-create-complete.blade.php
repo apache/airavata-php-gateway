@@ -11,6 +11,7 @@
     <h1>Create a new experiment</h1>
 
     <form action="{{URL::to('/')}}/experiment/create" method="POST" role="form" enctype="multipart/form-data">
+        @csrf
 
         <input type="hidden" name="experiment-name" value="{{{$expInputs['experimentName']}}}">
         <input type="hidden" name="experiment-description" value="{{{$expInputs['experimentDescription']}}}">

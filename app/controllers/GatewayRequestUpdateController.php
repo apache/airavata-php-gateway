@@ -1,11 +1,21 @@
 <?php
 
+use Airavata\Model\Workspace\GatewayApprovalStatus;
+
 class GatewayRequestUpdateController extends BaseController
 {
+
+    public function __construct()
+    {
+        $this->middleware('verifyeditadmin:gateway-provider');
+    }
 
     public function updateGateway(){
 
         $gateway = AdminUtilities::update_form( Input::get("gateway-id"), Input::all() );
+        if (!$gateway || !AdminUtilities::user_can_change_gateway($gateway)) {
+            return Redirect::to("home")->with("admin-alert", true);
+        }
 
         $gatewayData = array ("airavataInternalGatewayId" => $gateway->airavataInternalGatewayId,
                               "gatewayId" => $gateway->gatewayId,
@@ -41,6 +51,12 @@ class GatewayRequestUpdateController extends BaseController
             return Redirect::back()->withErrors($validator);
         }
         else {
+            $gateway = AdminUtilities::get_gateway(Input::get("internal-gateway-id"));
+            // An update keeps the gateway approved, so a provider may not send one before an administrator approves it
+            $isApproved = $gateway->gatewayApprovalStatus == GatewayApprovalStatus::APPROVED;
+            if (!AdminUtilities::user_can_change_gateway($gateway) || !(Session::has("admin") || $isApproved)) {
+                return Redirect::to("home")->with("admin-alert", true);
+            }
             $returnVal = AdminUtilities::user_update_gateway(Input::get("internal-gateway-id"), Input::all());
 
             if ($returnVal == 1) {

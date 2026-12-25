@@ -7,6 +7,13 @@ class AdminController extends BaseController {
 	public function __construct()
 	{
 		$this->middleware('verifyadmin');
+		$ownGatewayActions = ['updateGateway', 'checkRequest'];
+		$this->middleware('verifyeditadmin:gateway-provider')->only($ownGatewayActions);
+		$this->middleware('verifyeditadmin')->except([
+		    'reRoute', 'dashboard', 'usersView', 'getUserCountInRole', 'searchUsersView', 'gatewayView', 'rolesView', 'experimentsView',
+		    'resourcesView', 'getRoles', 'credentialStoreView', 'experimentStatistics', 'getExperimentsOfTimeRange', 'noticesView',
+		    ...$ownGatewayActions,
+		]);
 		Session::put("nav-active", "user-console");
 	}
 
@@ -30,7 +37,10 @@ class AdminController extends BaseController {
         //check for gateway provider users
         if( in_array( "gateway-provider", $userRoles) ) {
             $gatewayOfUser = "";
-            Session::put("super-admin", true);
+            $isOnlyGatewayProvider = CommonUtilities::isOnlyGatewayProvider();
+            if ($isOnlyGatewayProvider) {
+                Session::put("super-admin", true);
+            }
             $gatewaysInfo = AdminUtilities::get_gateways_for_requester( $username );
             Log::info("Gateways: ", $gatewaysInfo);
             Log::info("Username: ", [Session::get("username")]);
@@ -40,7 +50,9 @@ class AdminController extends BaseController {
 
             foreach ($gatewaysInfo as $index => $gateway) {
                 $gatewayOfUser = $gateway->gatewayId;
-                Session::forget("super-admin");
+                if ($isOnlyGatewayProvider) {
+                    Session::forget("super-admin");
+                }
                 Session::put("new-gateway-provider", true);
                 Session::put("existing-gateway-provider", true);
 
@@ -204,7 +216,12 @@ class AdminController extends BaseController {
         }
 
 	    $gateway = TenantProfileService::getGateway( Session::get('authz-token'), Input::get("internal_gateway_id"));
-		$returnVal = AdminUtilities::update_gateway( Input::get("internal_gateway_id"), Input::except("oauthClientId","oauthClientSecret"));
+		// A gateway provider only cancels a request; everything else is for administrators.
+		$changes = Session::has("admin") ? Input::except("oauthClientId","oauthClientSecret") : Input::only("cancelRequest");
+		if( !$changes || !AdminUtilities::user_can_change_gateway( $gateway)){
+			return Redirect::to("home")->with("admin-alert", true);
+		}
+		$returnVal = AdminUtilities::update_gateway( Input::get("internal_gateway_id"), $changes);
 		if( Request::ajax()){
 			if( $returnVal == 1) {
                 $email = Config::get('pga_config.portal')['admin-emails'];

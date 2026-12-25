@@ -94,6 +94,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form class="form-horizontal notice-form-values" action="javascript:0" method="POST">
+                @csrf
                 <div class="modal-header">
                     <h3 class="text-center">Create a new Notice</h3>
                 </div>
@@ -113,6 +114,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form class="form-horizontal notice-form-values"  action="#" method="POST">
+                @csrf
                 <input type="hidden" class="notice-notificationId" name="notificationId"/>
                 <div class="modal-header">
                     <h3 class="text-center">Update Notice</h3>
@@ -134,6 +136,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/delete-notice" class="delete-notice-values" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Delete Notice Confirmation</h3>

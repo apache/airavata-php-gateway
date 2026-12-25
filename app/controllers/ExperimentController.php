@@ -257,6 +257,9 @@ class ExperimentController extends BaseController
     {
         //var_dump( Input::all() ); exit;
         $experiment = ExperimentUtilities::get_experiment(Input::get('expId'));
+        if (!ExperimentUtilities::user_can_write($experiment)) {
+            return $this->redirectWithoutWriteAccess($experiment);
+        }
         $expVal = ExperimentUtilities::get_experiment_values($experiment);
         $expVal["jobState"] = ExperimentUtilities::get_job_status($experiment);
         /*if (isset($_POST['save']))
@@ -384,7 +387,7 @@ class ExperimentController extends BaseController
                 ));
             }
             else {
-                return Redirect::to("experiment/summary?expId=" . urlencode($experiment->experimentId))->with("error", "You do not have permission to edit this experiment");
+                return $this->redirectWithoutWriteAccess($experiment);
             }
         }else {
             return View::make("experiment/no-sharing-edit", array("expInputs" => $experimentInputs,
@@ -393,6 +396,11 @@ class ExperimentController extends BaseController
                 "queueDefaults" => $queueDefaults
             ));
         }
+    }
+
+    private function redirectWithoutWriteAccess($experiment)
+    {
+        return Redirect::to("experiment/summary?expId=" . urlencode($experiment->experimentId))->with("error", "You do not have permission to edit this experiment");
     }
 
     public function cloneExperiment()
@@ -410,6 +418,9 @@ class ExperimentController extends BaseController
     public function editSubmit()
     {
         $experiment = ExperimentUtilities::get_experiment(Input::get('expId')); // update local experiment variable
+        if (!ExperimentUtilities::user_can_write($experiment)) {
+            return $this->redirectWithoutWriteAccess($experiment);
+        }
         try {
             $computeResourceId = Input::get("compute-resource");
             //Validate entered queue details
@@ -431,39 +442,20 @@ class ExperimentController extends BaseController
             return Redirect::to("experiment/edit?expId=" . urlencode((string) Input::get('expId')))->with("error-message", $errMessage);
         }
 
-        if(Config::get('pga_config.airavata')["data-sharing-enabled"]){
-            if (SharingUtilities::userCanWrite(Session::get("username"), Input::get('expId'))) {
-                if (isset($_POST['save']) || isset($_POST['launch'])) {
+        if (isset($_POST['save']) || isset($_POST['launch'])) {
 
-                    ExperimentUtilities::update_experiment($experiment->experimentId, $updatedExperiment);
+            ExperimentUtilities::update_experiment($experiment->experimentId, $updatedExperiment);
 
-                    if (isset($_POST['save'])) {
-                        $experiment = ExperimentUtilities::get_experiment(Input::get('expId')); // update local experiment variable
-                    }
-                    if (isset($_POST['launch'])) {
-                        ExperimentUtilities::launch_experiment($experiment->experimentId);
-                    }
-
-                    return Redirect::to('experiment/summary?expId=' . urlencode($experiment->experimentId));
-                } else
-                    return View::make("home");
+            if (isset($_POST['save'])) {
+                $experiment = ExperimentUtilities::get_experiment(Input::get('expId')); // update local experiment variable
             }
-        }else{
-            if (isset($_POST['save']) || isset($_POST['launch'])) {
+            if (isset($_POST['launch'])) {
+                ExperimentUtilities::launch_experiment($experiment->experimentId);
+            }
 
-                ExperimentUtilities::update_experiment($experiment->experimentId, $updatedExperiment);
-
-                if (isset($_POST['save'])) {
-                    $experiment = ExperimentUtilities::get_experiment(Input::get('expId')); // update local experiment variable
-                }
-                if (isset($_POST['launch'])) {
-                    ExperimentUtilities::launch_experiment($experiment->experimentId);
-                }
-
-                return Redirect::to('experiment/summary?expId=' . urlencode($experiment->experimentId));
-            } else
-                return View::make("home");
-        }
+            return Redirect::to('experiment/summary?expId=' . urlencode($experiment->experimentId));
+        } else
+            return View::make("home");
     }
 
     public function getQueueView()
@@ -592,6 +584,9 @@ class ExperimentController extends BaseController
     public function updateSharing()
     {
         try{
+            if (!ExperimentUtilities::user_can_write(ExperimentUtilities::get_experiment(Input::get('expId')))) {
+                throw new Exception("You do not have permission to edit this experiment");
+            }
             // Convert the JSON array to an object
             $sharing_info = json_decode(json_encode(Input::json()->all()));
             ExperimentUtilities::update_experiment_sharing(Input::get('expId'), $sharing_info);

@@ -36,7 +36,7 @@
             @if( isset( $expInputs['experiment'] ) )
             <div class="form-group">
                 <p><strong>Current Inputs</strong></p>
-                {{ ExperimentUtilities::list_input_files($expInputs['experiment']->experimentInputs) }}
+                {{ ExperimentUtilities::list_input_files($expInputs['experiment']->experimentInputs, $expInputs['experiment']->experimentId) }}
                 <hr/>
             </div>
             {{ ExperimentUtilities::create_inputs($expInputs['application'], $expInputs['experiment']->experimentInputs, $expInputs['allowedFileSize']) }}

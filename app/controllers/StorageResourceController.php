@@ -10,6 +10,7 @@ class StorageResourceController extends BaseController
     public function __construct()
     {
         $this->middleware('verifyadmin');
+        $this->middleware('verifyeditadmin')->except(['srView', 'browseView', 'editView']);
         Session::put("nav-active", "storage-resource");
 
     }

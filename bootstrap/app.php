@@ -22,17 +22,24 @@ $app = Application::configure(basePath: dirname(__DIR__))
             AddQueuedCookiesToResponse::class,
             StartSession::class,
             ShareErrorsFromSession::class,
+            VerifyFormToken::class,
             RefreshOAuthToken::class,
             RedirectWhenAiravataIsDown::class,
         ]);
+        $middleware->preventRequestForgery(except: ['api-login']); // for clients without a session
         $middleware->alias([
             'verifylogin' => VerifyLogin::class,
             'verifyauthorizeduser' => VerifyAuthorizedUser::class,
             'verifyadmin' => VerifyAdmin::class,
+            'verifyeditadmin' => VerifyEditAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(fn (NotFoundHttpException|MethodNotAllowedHttpException $exception) => response()->view('error', [], 404));
+        // A form left open until its session ended
+        $exceptions->respond(fn ($response) => $response->getStatusCode() === 419 && !request()->ajax()
+            ? back()->with('page-expired', true)
+            : $response);
     })
     ->create();
 

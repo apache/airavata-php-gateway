@@ -51,6 +51,10 @@ var fullName = {{ json_encode(Session::get("user-profile")->firstName . " " . Se
     {{ Session::forget("admin-alert") }}
 @endif
 
+@if (Session::has("page-expired"))
+    {{ CommonUtilities::print_error_message("The page had expired, or the files were too large. Please try again.") }}
+@endif
+
 @if (Session::has("airavata-down"))
     {{ CommonUtilities::print_error_message("The Airavata servers are currently down. We apologize for any inconvenience. Please try again after some time.") }}
     {{ Session::forget("airavata-down") }}

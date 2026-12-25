@@ -10,6 +10,7 @@ class ComputeResourceController extends BaseController
     public function __construct()
     {
         $this->middleware('verifyadmin');
+        $this->middleware('verifyeditadmin')->except(['viewView', 'browseView', 'editView']);
         Session::put("nav-active", "compute-resource");
 
     }

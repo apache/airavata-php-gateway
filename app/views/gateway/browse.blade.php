@@ -97,6 +97,7 @@
                                             <div class="panel-body">
                                                 <div class="app-compute-resource-preferences-block">
                                                     <form action="{{URL::to('/')}}/gp/update-crp" method="POST">
+                                                        @csrf
                                                         <input type="hidden" name="gatewayId" id="gatewayId"
                                                                value="{{$gp->gatewayID}}">
                                                         <input type="hidden" name="computeResourceId" id="gatewayId"
@@ -129,6 +130,7 @@
 <div class="add-compute-resource-block hide">
     <div class="well">
         <form action="{{URL::to('/')}}/gp/add-crp" method="POST">
+            @csrf
             <input type="hidden" name="gatewayId" id="gatewayId" value="">
 
             <div class="input-group">
@@ -151,6 +153,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/gp/edit" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Edit Gateway</h3>
@@ -187,6 +190,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/gp/delete-gp" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Delete Gateway Profile Confirmation</h3>
@@ -213,6 +217,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/gp/remove-cr" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Remove Compute Resource Confirmation</h3>

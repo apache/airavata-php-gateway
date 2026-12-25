@@ -11,6 +11,7 @@
 
 
     <form action="create" method="post" role="form" class="project-creation-form">
+        @csrf
         <div class="form-group required">
             <label for="project-name" class="control-label">Project Name</label>
             <input type="text" class="form-control projectName" name="project-name" id="project-name"

@@ -26,6 +26,7 @@
         <h3> Did you forget the password to your account? </h3>
         <h4> Please enter your username, you registered with.</h4>
         <form role="form" method="POST" action="{{ URL::to('/') }}/forgot-password">
+            @csrf
             <div class="form-group form-horizontal">
                 <div class="col-md-8"><input name="username" type="username" value="" class="form-control" placeholder="username" required/></div>
                 <div class="col-md-2"><input type="submit" class="form-control btn btn-primary" value="Submit"/></div>
