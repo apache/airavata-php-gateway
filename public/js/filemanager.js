@@ -55,6 +55,9 @@ function browse(path) {
         cache: false,
         dataType: 'json',
         data: { path: path, expId: EXPERIMENT_ID },
+        complete: function () {
+            $('#loading-files').hide();
+        },
         success: function (result) {
             if (result.status)
                 show_content(path, result.files);
@@ -62,7 +65,7 @@ function browse(path) {
                 add_msg(result.msg, 'PHP', 'alert-danger');
         },
         error: function (jqXHR, status) {
-            add_msg(status, 'AJAX', 'alert-danger');
+            add_msg('The files could not be loaded. Please try again.', 'Error', 'alert-danger');
         }
     });
 }
@@ -83,6 +86,9 @@ function dir_click(path){
  */
 function show_content(path, files) {
     PATH = path;
+    var is_storage_empty = !files.length && path.indexOf('/') === -1; // the top folder is the user name
+    $('#empty-storage').toggle(is_storage_empty);
+    $('#file-browser').toggle(!is_storage_empty);
     set_breadcrumb();
     $('#filter-text').val('');
     FILES = files;
@@ -92,7 +98,7 @@ function show_content(path, files) {
 function show_table(files){
     $('table#filemanager').empty();
 
-    html = "";
+    html = files.length ? "" : '<tr><td>No files to show.</td></tr>';
     for (var i = 0; i < files.length; i++) {
         var f = files[i];
         var icon_class, name_link;

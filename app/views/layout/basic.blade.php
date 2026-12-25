@@ -65,6 +65,22 @@ var fullName = {{ json_encode(Session::get("user-profile")->firstName . " " . Se
 .content-area{
     margin:0;
 }
+/* rows reach past an area without padding, which makes the page wider than the window */
+.content-area > .row, .high-level-values.row{
+    margin-left: 0;
+    margin-right: 0;
+}
+.well > .container{
+    max-width: 100%;
+}
+.nav-justified{
+    overflow-x: auto;
+}
+@media (max-width: 767px) {
+    .content-area{
+        overflow-wrap: break-word;
+    }
+}
 </style>
 <div class="row content-area">
     @yield('content')
@@ -74,8 +90,14 @@ var fullName = {{ json_encode(Session::get("user-profile")->firstName . " " . Se
 @include('layout/fixed-footer')
 
 <style>
+body{
+	min-height: 100vh;
+}
+/* at the bottom of the window when the page is short */
 .theme-footer{
 	margin: 20px 0 0 0;
+	position: sticky;
+	top: 100vh;
 }
 </style>
 
@@ -85,14 +107,13 @@ var fullName = {{ json_encode(Session::get("user-profile")->firstName . " " . Se
 @include('layout/fixed-scripts')
 {{ HTML::script('js/time-conversion.js')}}
 <script type="text/javascript">
-	/* keeping a check that footer stays atleast at the bottom of the window.*/
-	var bh = $("html").height();
-	if( bh < $(window).height()){
-		$(".theme-footer").css("position", "relative").css("top", $(window).height()/4).css("z-index", "-1");
-    }
     var bw = $("body").width();
     if( bw > 767){
         $(".hero-unit").height( bw*0.36);
+    }
+    if( bw < 992){
+        // on phones and tablets a wide table scrolls by itself, not the whole page
+        $(".content-area table.table").wrap('<div style="overflow-x: auto"></div>');
     }
 
     //put sidebar below all headers in admin dashboards

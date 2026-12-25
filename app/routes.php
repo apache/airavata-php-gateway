@@ -149,8 +149,6 @@ Route::get("group/create", "GroupController@createView");
 
 Route::post("group/create", "GroupController@createSubmit");
 
-Route::get("group/view", "GroupController@viewView");
-
 Route::post("group/edit", "GroupController@editSubmit");
 
 /*
@@ -357,6 +355,9 @@ Route::post("admin/update-gateway-request", "AdminController@updateGateway");
 /*
 * Theme Pages Routes
 */
+// The default theme links here, but has no content for it
+Route::redirect("pages/documentation", "/");
+
 Route::get( "pages/{theme_view}", function( $theme_view){
 
 	//In some cases, theme doesn't get loaded in session, so doing that here

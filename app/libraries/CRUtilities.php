@@ -382,6 +382,22 @@ class CRUtilities
         );
     }
 
+    /** Empty if Airavata does not let this user see one of them, as with read-only administrators. */
+    public static function getAllJobSubmissionDetails($computeResource)
+    {
+        return CommonUtilities::listUnlessRefused(fn () => array_map(
+            fn ($JSI) => self::getJobSubmissionDetails($JSI->jobSubmissionInterfaceId, $JSI->jobSubmissionProtocol),
+            (array) $computeResource->jobSubmissionInterfaces));
+    }
+
+    /** Empty if Airavata does not let this user see one of them, as with read-only administrators. */
+    public static function getAllDataMovementDetails($computeResource)
+    {
+        return CommonUtilities::listUnlessRefused(fn () => array_map(
+            fn ($DMI) => self::getDataMovementDetails($DMI->dataMovementInterfaceId, $DMI->dataMovementProtocol),
+            (array) $computeResource->dataMovementInterfaces));
+    }
+
     public static function getJobSubmissionDetails($jobSubmissionInterfaceId, $jsp)
     {
         //jsp = job submission protocol type

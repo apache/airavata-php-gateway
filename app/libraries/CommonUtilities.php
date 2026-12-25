@@ -1,4 +1,5 @@
 <?php
+use Airavata\API\Error\AuthorizationException;
 use Airavata\Model\Workspace\Notification;
 use Airavata\Model\Workspace\NotificationPriority;
 
@@ -94,10 +95,20 @@ class CommonUtilities
         }
     }
 
-    /** Gateway provider and administrator are independent roles: a provider who is also an administrator keeps every administrator option. */
+    /** A provider who is also an administrator keeps every administrator option. */
     public static function isOnlyGatewayProvider()
     {
         return Session::has("gateway-provider") && !Session::has("admin") && !Session::has("admin-read-only");
+    }
+
+    /** The list that $load returns, or an empty one if Airavata does not let this user see it. */
+    public static function listUnlessRefused(callable $load)
+    {
+        try {
+            return $load();
+        } catch (AuthorizationException $refusal) {
+            return [];
+        }
     }
 
     /**

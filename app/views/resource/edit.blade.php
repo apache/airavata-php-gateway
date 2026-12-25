@@ -226,6 +226,9 @@
                         @endif
                     </div>
 
+                    @if( count((array) $computeResource->jobSubmissionInterfaces) > count( $jobSubmissionInterfaces) )
+                    <p class="alert alert-info">Only full administrators can see the job submission interfaces of this resource.</p>
+                    @endif
                     @if( count( $jobSubmissionInterfaces ) > 0)
                     <div class="job-edit-info">
                         @foreach( $jobSubmissionInterfaces as $index => $JSI )
@@ -392,6 +395,9 @@
                         @endif
                     </div>
 
+                    @if( count((array) $computeResource->dataMovementInterfaces) > count( $dataMovementInterfaces) )
+                    <p class="alert alert-info">Only full administrators can see the data movement interfaces of this resource.</p>
+                    @endif
                     @if( count( $dataMovementInterfaces ) )
                     <div class="job-edit-info">
                         @foreach( $dataMovementInterfaces as $index => $DMI )

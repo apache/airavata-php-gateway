@@ -123,6 +123,7 @@ $(function() {
                 data: ajax_data.resourceId ? {resourceId: ajax_data.resourceId} : null,
                 dataType: "json",
                 error: function(xhr, status, error) {
+                    $('#share-box-users').text('');
                     $('#shared-users').addClass('text-align-center').text("Unable to load users from Airavata server.");
                 },
                 success: function(data, status, xhr) {
@@ -130,7 +131,7 @@ $(function() {
 
                     $users = $('#share-box-users');
                     $users.removeClass('text-align-center');
-                    $users.text('');
+                    $users.text($.isEmptyObject(data) ? 'There is nobody to add. The other people in this gateway are shown only to full administrators.' : '');
                     for (user in data) {
                         if (data.hasOwnProperty(user)) {
                             $user = createThumbnail(user, data[user].firstname, data[user].lastname, data[user].email, access_enum.NONE, true);

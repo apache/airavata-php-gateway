@@ -33,9 +33,16 @@ button.add-user-sr {
         </div>
     {{ Session::forget("message") }}
     @endif
+    @if( $unselectedSRs)
     <button class="btn btn-default add-user-sr">
         <span class="glyphicon glyphicon-plus"></span> Add a Storage Resource Account
     </button>
+    @elseif( !$userResourceProfile->userStoragePreferences)
+    <div class="well text-center">
+        <h3>No storage resources are available to you</h3>
+        <p>An administrator has to make one available before you can add your account on it.</p>
+    </div>
+    @endif
     <div id="add-user-storage-resource-block-container">
     </div>
     <div class="panel-group" id="accordion">

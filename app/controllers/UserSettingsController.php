@@ -1,5 +1,7 @@
 <?php
 
+use Airavata\Model\AppCatalog\StorageResource\StorageResourceDescription;
+
 class UserSettingsController extends BaseController
 {
     public function __construct()
@@ -169,14 +171,13 @@ class UserSettingsController extends BaseController
 
         $userResourceProfile = URPUtilities::get_or_create_user_resource_profile();
 
-        $allSRs = SRUtilities::getAllSRObjects();
-        foreach( $allSRs as $index => $srObject )
-        {
-            $allSRsById[$srObject->storageResourceId] = $srObject;
-        }
+        $allSRs = CommonUtilities::listUnlessRefused(fn () => SRUtilities::getAllSRObjects());
+        $allSRsById = array_column($allSRs, null, 'storageResourceId');
         // Add srDetails to each UserStoragePreference
         foreach ($userResourceProfile->userStoragePreferences as $index => $userStoragePreference) {
-            $userStoragePreference->srDetails = $allSRsById[$userStoragePreference->storageResourceId];
+            $storageResourceId = $userStoragePreference->storageResourceId;
+            $userStoragePreference->srDetails = $allSRsById[$storageResourceId]
+                ?? new StorageResourceDescription(['storageResourceId' => $storageResourceId, 'hostName' => $storageResourceId]);
             // To figure out the unselectedSRs, remove this storage resource from allSRsById
             unset($allSRsById[$userStoragePreference->storageResourceId]);
         }

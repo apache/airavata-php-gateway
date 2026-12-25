@@ -6,6 +6,7 @@ use Airavata\API\Error\InvalidRequestException;
 use Airavata\Facades\Airavata;
 use Airavata\Model\Workspace\Project;
 use Airavata\Model\Group\ResourcePermissionType;
+use Illuminate\Support\Str;
 
 class ProjectUtilities
 {
@@ -249,69 +250,22 @@ class ProjectUtilities
 
     public static function get_all_user_accessible_projects_with_pagination($limit, $offset)
     {
-
-        $projects = array();
-
-        try {
-            $projects = $projects = Airavata::searchProjects(Session::get('authz-token'), Session::get("gateway_id"),
-                Session::get("username"), [], $limit, $offset);
-        } catch (InvalidRequestException $ire) {
-            CommonUtilities::print_error_message('InvalidRequestException!<br><br>' . $ire->getMessage());
-        } catch (AiravataClientException $ace) {
-            CommonUtilities::print_error_message('AiravataClientException!<br><br>' . $ace->getMessage());
-        } catch (AiravataSystemException $ase) {
-            if ($ase->airavataErrorType == 2) // 2 = INTERNAL_ERROR
-            {
-                CommonUtilities::print_info_message('<p>You have not created any projects yet, so no results will be returned!</p>
-                                <p>Click <a href="create_project.php">here</a> to create a new project.</p>');
-            } else {
-                CommonUtilities::print_error_message('There was a problem with Airavata. Please try again later, or report a bug using the link in the Help menu.');
-                //print_error_message('AiravataSystemException!<br><br>' . $ase->airavataErrorType . ': ' . $ase->getMessage());
-            }
-        } catch (TTransportException $tte) {
-            CommonUtilities::print_error_message('TTransportException!<br><br>' . $tte->getMessage());
-        }
-
-        return $projects;
+        return array_slice(self::get_all_user_projects(Session::get("gateway_id"), Session::get("username")) ?? [], $offset, $limit);
     }
 
-
+    /**
+     * Searches here because Airavata lets only full administrators call searchProjects.
+     * $searchValue may hold * as a wildcard.
+     */
     public static function get_proj_search_results_with_pagination($searchKey, $searchValue, $limit, $offset)
     {
-
-        $projects = array();
-
-        try {
-            switch ($searchKey) {
-                case 'project-name':
-                    $filters[\Airavata\Model\Experiment\ProjectSearchFields::PROJECT_NAME] = $searchValue;
-                    $projects = Airavata::searchProjects(Session::get('authz-token'), Session::get("gateway_id"),
-                        Session::get("username"), $filters, $limit, $offset);
-                    break;
-                case 'project-description':
-                    $filters[\Airavata\Model\Experiment\ProjectSearchFields::PROJECT_DESCRIPTION] = $searchValue;
-                    $projects = Airavata::searchProjects(Session::get('authz-token'), Session::get("gateway_id"),
-                        Session::get("username"), $filters, $limit, $offset);
-                    break;
-            }
-        } catch (InvalidRequestException $ire) {
-            CommonUtilities::print_error_message('InvalidRequestException!<br><br>' . $ire->getMessage());
-        } catch (AiravataClientException $ace) {
-            CommonUtilities::print_error_message('AiravataClientException!<br><br>' . $ace->getMessage());
-        } catch (AiravataSystemException $ase) {
-            if ($ase->airavataErrorType == 2) // 2 = INTERNAL_ERROR
-            {
-                CommonUtilities::print_info_message('<p>You have not created any projects yet, so no results will be returned!</p>
-                                <p>Click <a href="create_project.php">here</a> to create a new project.</p>');
-            } else {
-                CommonUtilities::print_error_message('There was a problem with Airavata. Please try again later, or report a bug using the link in the Help menu.');
-                //print_error_message('AiravataSystemException!<br><br>' . $ase->airavataErrorType . ': ' . $ase->getMessage());
-            }
-        } catch (TTransportException $tte) {
-            CommonUtilities::print_error_message('TTransportException!<br><br>' . $tte->getMessage());
+        $field = ['project-name' => 'name', 'project-description' => 'description'][$searchKey] ?? null;
+        if ($field === null) {
+            return [];
         }
-
-        return $projects;
+        $projects = self::get_all_user_projects(Session::get("gateway_id"), Session::get("username")) ?? [];
+        $matches = array_filter($projects, fn ($project) => Str::is($searchValue, (string) $project->$field, true));
+        return array_slice($matches, $offset, $limit);
     }
 
     /**

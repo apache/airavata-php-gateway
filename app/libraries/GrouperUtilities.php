@@ -6,11 +6,12 @@ class GrouperUtilities
 {
 
     /**
-     * @return mixed                array of usernames of the users in the gateway
+     * @return mixed                array of usernames of the users in the gateway; Airavata shows them only to full administrators
      */
     public static function getAllGatewayUsers()
     {
-        return Airavata::getAllUsersInGateway(Session::get('authz-token'), Config::get('pga_config.airavata')['gateway-id']);
+        return CommonUtilities::listUnlessRefused(fn () =>
+            Airavata::getAllUsersInGateway(Session::get('authz-token'), Config::get('pga_config.airavata')['gateway-id']));
     }
 
     /**

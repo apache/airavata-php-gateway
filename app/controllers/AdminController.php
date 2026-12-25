@@ -6,8 +6,9 @@ class AdminController extends BaseController {
 
 	public function __construct()
 	{
-		$this->middleware('verifyadmin');
 		$ownGatewayActions = ['updateGateway', 'checkRequest'];
+		$this->middleware('verifyadmin:gateway-provider')->only(['dashboard', ...$ownGatewayActions]);
+		$this->middleware('verifyadmin')->except(['dashboard', ...$ownGatewayActions]);
 		$this->middleware('verifyeditadmin:gateway-provider')->only($ownGatewayActions);
 		$this->middleware('verifyeditadmin')->except([
 		    'reRoute', 'dashboard', 'usersView', 'getUserCountInRole', 'searchUsersView', 'gatewayView', 'rolesView', 'experimentsView',
@@ -37,10 +38,6 @@ class AdminController extends BaseController {
         //check for gateway provider users
         if( in_array( "gateway-provider", $userRoles) ) {
             $gatewayOfUser = "";
-            $isOnlyGatewayProvider = CommonUtilities::isOnlyGatewayProvider();
-            if ($isOnlyGatewayProvider) {
-                Session::put("super-admin", true);
-            }
             $gatewaysInfo = AdminUtilities::get_gateways_for_requester( $username );
             Log::info("Gateways: ", $gatewaysInfo);
             Log::info("Username: ", [Session::get("username")]);
@@ -50,9 +47,6 @@ class AdminController extends BaseController {
 
             foreach ($gatewaysInfo as $index => $gateway) {
                 $gatewayOfUser = $gateway->gatewayId;
-                if ($isOnlyGatewayProvider) {
-                    Session::forget("super-admin");
-                }
                 Session::put("new-gateway-provider", true);
                 Session::put("existing-gateway-provider", true);
 

@@ -1,6 +1,7 @@
 <?php
 /** Boots Laravel with this gateway's directory layout: routes, config, storage and language files live under app/. */
 
+use Airavata\API\Error\AuthorizationException;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
@@ -36,6 +37,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(fn (NotFoundHttpException|MethodNotAllowedHttpException $exception) => response()->view('error', [], 404));
+        $exceptions->render(function (AuthorizationException $exception, $request) {
+            $message = 'You do not have permission to do this.';
+            return $request->ajax() ? response()->json(['error' => $message], 403) : response()->view('error', ['message' => $message], 403);
+        });
         // A form left open until its session ended
         $exceptions->respond(fn ($response) => $response->getStatusCode() === 419 && !request()->ajax()
             ? back()->with('page-expired', true)
