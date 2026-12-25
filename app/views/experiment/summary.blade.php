@@ -48,7 +48,7 @@
         // Check for a status change every 3 seconds
         var statusChangeInterval = setInterval(function () {
             if (($.trim($(".exp-status").html()) != "COMPLETED" && $.trim($(".exp-status").html()) != "FAILED"
-                    && $.trim($(".exp-status").html()) != "CANCELLED") && autoRefresh) {
+                    && $.trim($(".exp-status").html()) != "CANCELED") && autoRefresh) {
                 $.ajax({
                     type: "GET",
                     url: "{{URL::to('/') }}/experiment/summary",

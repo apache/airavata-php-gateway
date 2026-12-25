@@ -1157,7 +1157,6 @@ class ExperimentUtilities
         switch ( $experimentStatusString) {
             case 'CREATED':
             case 'VALIDATED':
-            case 'SCHEDULED':
                 $expVal["editable"] = true && $can_write;
                 break;
             default:
@@ -1468,11 +1467,6 @@ class ExperimentUtilities
     public static function get_job_details($experimentId)
     {
         return Airavata::getJobDetails(Session::get('authz-token'), $experimentId);
-    }
-
-    public static function get_transfer_details($experimentId)
-    {
-        return Airavata::getDataTransferDetails(Session::get('authz-token'), $experimentId);
     }
 
     public static function getQueueDatafromResourceId($crId)

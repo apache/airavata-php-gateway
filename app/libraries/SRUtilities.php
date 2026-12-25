@@ -357,20 +357,6 @@ class SRUtilities
         return $computeResources;
     }
 
-    /**
-    * Get a list of all Data Storages available 
-    * @param null
-    * @return 
-    **/
-
-    public static function getAllDataStoragePreferences( $gateways){
-        $srpArray = array();
-        foreach( $gateways as $gateway){
-            $srpArray[] = Airavata::getAllGatewayDataStoragePreferences( Session::get('authz-token'), $gateway->gatewayId);
-        }
-        return $srpArray;
-    }
-
 }
 
 ?>

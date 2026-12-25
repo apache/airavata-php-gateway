@@ -7,7 +7,7 @@ class AdminController extends BaseController {
 	public function __construct()
 	{
 		$ownGatewayActions = ['updateGateway', 'checkRequest'];
-		$this->middleware('verifyadmin:gateway-provider')->only(['dashboard', ...$ownGatewayActions]);
+		$this->middleware('verifyadmin:gateway-provider')->only('dashboard');
 		$this->middleware('verifyadmin')->except(['dashboard', ...$ownGatewayActions]);
 		$this->middleware('verifyeditadmin:gateway-provider')->only($ownGatewayActions);
 		$this->middleware('verifyeditadmin')->except([
@@ -152,7 +152,6 @@ class AdminController extends BaseController {
 			$unselectedSRs[] = $sr;
 		}
 
-		//$dsData = CRUtilities::getAllDataStoragePreferences( $gateways);
 		$gatewayData = array( 
 								"gateways" => $gateways, 
 								"computeResources" => $gatewaysInfo["allCRs"],
