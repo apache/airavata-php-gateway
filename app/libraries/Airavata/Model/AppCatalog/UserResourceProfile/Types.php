@@ -49,6 +49,7 @@ use Thrift\Exception\TApplicationException;
  *  Should be treated as read-only and only mutated by Airavata middleware.
  * 
  */
+#[\AllowDynamicProperties]
 class UserComputeResourcePreference {
   static $_TSPEC;
 
@@ -354,6 +355,7 @@ class UserComputeResourcePreference {
 
 }
 
+#[\AllowDynamicProperties]
 class UserStoragePreference {
   static $_TSPEC;
 

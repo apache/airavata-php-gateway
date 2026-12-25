@@ -59,7 +59,7 @@
                                     $addOrSubtract = "+";
 
                                 $creationTime = date('m/d/Y h:i:s A', 
-                                                    intval( strtotime( $addOrSubtract . " " . Session::get("user_timezone") . " hours", $gateway["gatewayInfo"]->requestCreationTime/1000) ) );
+                                                    intval( strtotime( $addOrSubtract . " " . Session::get("user_timezone") . " hours", (int) ($gateway["gatewayInfo"]->requestCreationTime/1000)) ) );
                             ?>
                             <td>{{ $creationTime}}</td>
                             <td>{{ $gateway["gatewayInfo"]->gatewayURL }}</td>
@@ -114,13 +114,13 @@
                 <h6 class="text-center">Need faster or more customised solutions for your Gateway? Contact us at: <a href="mailto:help@scigap.org">help@scigap.org</a></h6>
             </div>
 
-            @if ($errors->has())
+            @if ($errors->any())
                 @foreach ($errors->all() as $error)
                 {{ CommonUtilities::print_error_message($error) }}
                 @endforeach
             @endif
 
-            <div class="row @if(! $errors->has())hide @endif gateway-request-form">
+            <div class="row @if(! $errors->any())hide @endif gateway-request-form">
                 <div class="col-md-offset-2 col-md-8">
                     <form id="request-tenant-form" action="{{ URL::to('/') }}/provider/request-gateway">
                         <div class="col-md-12 text-center" style="margin-top:20px;">

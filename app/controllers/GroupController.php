@@ -3,8 +3,8 @@
 class GroupController extends BaseController {
     public function __construct()
     {
-        $this->beforeFilter('verifylogin');
-        $this->beforeFilter('verifyauthorizeduser');
+        $this->middleware('verifylogin');
+        $this->middleware('verifyauthorizeduser');
         Session::put("nav-active", "group");
     }
 

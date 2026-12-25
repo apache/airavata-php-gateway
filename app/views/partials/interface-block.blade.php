@@ -18,7 +18,7 @@
             @if( isset( $interfaceObject))
             <div class="input-group">
                 <select name="applicationModules[]" class="app-module-select form-control" style="min-width: 200px" readonly>
-            @for( $i=0; $i< count( $interfaceObject->applicationModules); $i++ )
+            @for( $i=0; $i< count((array) $interfaceObject->applicationModules); $i++ )
                     @foreach( $modules as $index => $module)
                     <option value="{{ $module->appModuleId }}"
                     @if( $interfaceObject->applicationModules[$i] == $module->appModuleId)

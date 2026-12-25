@@ -68,6 +68,7 @@ final class DataType {
  * overrideFilename:
  *   Rename input file to given value when staging to compute resource.
  */
+#[\AllowDynamicProperties]
 class InputDataObjectType {
   static $_TSPEC;
 

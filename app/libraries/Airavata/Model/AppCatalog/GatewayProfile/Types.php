@@ -51,6 +51,7 @@ use Thrift\Exception\TApplicationException;
  *   default credential store.
  * 
  */
+#[\AllowDynamicProperties]
 class ComputeResourcePreference {
   static $_TSPEC;
 
@@ -528,6 +529,7 @@ class ComputeResourcePreference {
 
 }
 
+#[\AllowDynamicProperties]
 class StoragePreference {
   static $_TSPEC;
 

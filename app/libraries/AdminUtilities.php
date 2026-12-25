@@ -227,24 +227,6 @@ class AdminUtilities
         }
     }
 
-    public static function add_tenant( $gateway){
-        $tenants = WSIS::getTenants();
-        $tenantExists = false;
-        foreach( $tenants as $tenant){
-            if( $tenant->tenantDomain == $gateway->domain){
-                $tenantExists = true;
-            }
-        }
-        if( !$tenantExists){
-            $gatewayDomain = $gateway->domain;
-
-            //finally create tenant
-            return WSIS::createTenant(1, $gateway->identityServerUserName, $gateway->identityServerPasswordToken, $gateway->emailAddress, $gateway->gatewayAdminFirstName, $gateway->gatewayAdminLastName, $gatewayDomain);
-        }
-        else
-            return false;
-    }
-
     /**
      * Method to get experiment execution statistics object
      * @param $fromTime
@@ -263,7 +245,8 @@ class AdminUtilities
             $hostname = null;
         }
         return Airavata::getExperimentStatistics(Session::get('authz-token'),
-            Config::get('pga_config.airavata')['gateway-id'], $fromTime, $toTime, $username, $appname, $hostname);
+            Config::get('pga_config.airavata')['gateway-id'], $fromTime, $toTime, $username, $appname, $hostname,
+            50, 0); // the API's defaults for limit and offset
     }
 
     /**

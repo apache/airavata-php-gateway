@@ -359,8 +359,8 @@
                                         <dt>Task Error Id : </dt><dd>{{ $task->taskErrors[0]->errorId }}</dd>
                                         <dt>Task Error Msg : </dt><dd>{{ $task->taskErrors[0]->userFriendlyMessage }} <a tabindex="0" class="popover-taskinfo btn btn-sm btn-default" role="button" data-toggle="popover" data-html="true" title="Detailed Task Information" data-content="{{ str_replace( ',', '<br/><br/>', $task->taskError->actualErrorMessage ) }}">More Info</a></dd>
                                     @endif
-                                    @if( count( $task->jobs) > 0 )
-                                        <dt>Jobs : </dt><dd>{{ count( $task->jobs)}}</dd>
+                                    @if( count((array) $task->jobs) > 0 )
+                                        <dt>Jobs : </dt><dd>{{ count((array) $task->jobs)}}</dd>
                                     @endif
                                     @foreach( $task->jobs as $jobIndex => $job)
                                         <dl class="well dl-horizontal">
@@ -416,7 +416,7 @@
         var projectOwner = {{ $projectOwner }};
         $('#update-sharing').data({url: "{{URL::to('/')}}/experiment/unshared-users", resourceId: {{json_encode(Input::get('expId'))}} });
         @if($updateSharingViaAjax)
-        $('#share-box-button').data({ajaxUpdateUrl: "{{URL::to('/')}}/experiment/update-sharing?expId={{urlencode(Input::get('expId'))}}", resourceId: {{json_encode(Input::get('expId'))}} });
+        $('#share-box-button').data({ajaxUpdateUrl: "{{URL::to('/')}}/experiment/update-sharing?expId={{urlencode((string) Input::get('expId'))}}", resourceId: {{json_encode(Input::get('expId'))}} });
         @endif
     </script>
     {{ HTML::script('js/sharing/sharing_utils.js') }}

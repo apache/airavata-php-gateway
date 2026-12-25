@@ -77,7 +77,7 @@
             <h3 class="panel-title">Add SSH Key</h3>
         </div>
         <div class="panel-body">
-            @if ($errors->has())
+            @if ($errors->any())
             @foreach ($errors->all() as $error)
             {{ CommonUtilities::print_error_message($error) }}
             @endforeach

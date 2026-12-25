@@ -1,6 +1,6 @@
 <?php
 
-class StorageresourceController extends BaseController
+class StorageResourceController extends BaseController
 {
 
     /**
@@ -9,14 +9,13 @@ class StorageresourceController extends BaseController
 
     public function __construct()
     {
-        $this->beforeFilter('verifyadmin');
+        $this->middleware('verifyadmin');
         Session::put("nav-active", "storage-resource");
 
     }
 
     public function createView()
     {
-        $this->beforeFilter('verifyeditadmin');
         Session::put("admin-nav", "sr-create");
         $data = SRUtilities::getEditSRData();
         return View::make("storage-resource/create", $data);
@@ -24,10 +23,9 @@ class StorageresourceController extends BaseController
 
     public function createSubmit()
     {
-        $this->beforeFilter('verifyeditadmin');
         $storageDescription = array(
-            "hostName" => trim(Input::get("hostname")),
-            "storageResourceDescription" => trim(Input::get("description")),
+            "hostName" => trim((string) Input::get("hostname")),
+            "storageResourceDescription" => trim((string) Input::get("description")),
             "enabled" => true
         );
         $storageResource = SRUtilities::register_or_update_storage_resource($storageDescription);
@@ -37,7 +35,6 @@ class StorageresourceController extends BaseController
 
     public function editView()
     {
-        $this->beforeFilter('verifyeditadmin');
         $data = SRUtilities::getEditSRData();
         $storageResourceId = "";
         if (Input::has("srId"))
@@ -51,7 +48,7 @@ class StorageresourceController extends BaseController
             $dataMovementInterfaces = array();
             $addedDMI = array();
             
-            if (count($storageResource->dataMovementInterfaces)) {
+            if (count((array) $storageResource->dataMovementInterfaces)) {
                 foreach ($storageResource->dataMovementInterfaces as $DMI) {
                     $dataMovementInterfaces[] = SRUtilities::getDataMovementDetails($DMI->dataMovementInterfaceId, $DMI->dataMovementProtocol);
                     $addedDMI[] = $DMI->dataMovementProtocol;
@@ -71,12 +68,11 @@ class StorageresourceController extends BaseController
 
     public function editSubmit()
     {   
-        $this->beforeFilter('verifyeditadmin');
         $tabName = "";
         if (Input::get("sr-edit") == "resDesc") /* Modify storage Resource description */ {
             $storageResourceDescription = SRUtilities::get_storage_resource(Input::get("srId"));
-            $storageResourceDescription->hostName = trim(Input::get("hostname"));
-            $storageResourceDescription->resourceDescription = Input::get("description");
+            $storageResourceDescription->hostName = trim((string) Input::get("hostname"));
+            $storageResourceDescription->storageResourceDescription = Input::get("description");
 
             $storageResource = SRUtilities::register_or_update_storage_resource($storageResourceDescription, true);
 
@@ -128,14 +124,14 @@ class StorageresourceController extends BaseController
             $addedJSP = array();
             $addedDMI = array();
             //var_dump( $computeResource->jobSubmissionInterfaces); exit;
-            if (count($computeResource->jobSubmissionInterfaces)) {
+            if (count((array) $computeResource->jobSubmissionInterfaces)) {
                 foreach ($computeResource->jobSubmissionInterfaces as $JSI) {
                     $jobSubmissionInterfaces[] = CRUtilities::getJobSubmissionDetails($JSI->jobSubmissionInterfaceId, $JSI->jobSubmissionProtocol);
                     $addedJSP[] = $JSI->jobSubmissionProtocol;
                 }
             }
             //var_dump( CRUtilities::getJobSubmissionDetails( $data["computeResource"]->jobSubmissionInterfaces[0]->jobSubmissionInterfaceId, 1) ); exit;
-            if (count($computeResource->dataMovementInterfaces)) {
+            if (count((array) $computeResource->dataMovementInterfaces)) {
                 foreach ($computeResource->dataMovementInterfaces as $DMI) {
                     $dataMovementInterfaces[] = CRUtilities::getDataMovementDetails($DMI->dataMovementInterfaceId, $DMI->dataMovementProtocol);
                     $addedDMI[] = $DMI->dataMovementProtocol;
@@ -157,7 +153,6 @@ class StorageresourceController extends BaseController
 
     public function deleteActions()
     {
-        $this->beforeFilter('verifyeditadmin');
         $result = SRUtilities::deleteActions(Input::all());
         if (Input::has("dmiId")) {
             return Redirect::to("sr/edit?srId=" . Input::get("srId") . "#tab-dataMovement")

@@ -1,38 +1,35 @@
 {
-    "name": "laravel/laravel",
-    "description": "The Laravel Framework.",
-    "keywords": ["framework", "laravel"],
-    "license": "MIT",
+    "name": "apache/airavata-php-gateway",
+    "description": "PHP Gateway for Apache Airavata.",
+    "license": "Apache-2.0",
+    "type": "project",
     "require": {
-        "laravel/framework": "4.2.*",
-        "teepluss/theme": "1.*@dev",
-        "phpmailer/phpmailer": "v5.2.*",
-        "moon/properties": "0.1",
-        "graham-campbell/markdown": "*"
+        "php": "^8.3",
+        "ext-curl": "*",
+        "apache/thrift": "^0.25",
+        "laravel/framework": "^13.0",
+        "phpmailer/phpmailer": "^7.0"
     },
     "autoload": {
         "classmap": [
             "app/controllers",
-            "app/database/seeds",
-            "app/tests/TestCase.php",
-            "app/libraries"
+            "app/libraries",
+            "app/middleware"
         ]
     },
     "scripts": {
-        "post-install-cmd": [
-            "php artisan clear-compiled",
-            "php artisan optimize"
-        ],
-        "post-update-cmd": [
-            "php artisan clear-compiled",
-            "php artisan optimize"
-        ],
-        "post-create-project-cmd": [
-            "php artisan key:generate"
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
         ]
     },
     "config": {
-        "preferred-install": "dist"
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.3.6"
+        },
+        "preferred-install": "dist",
+        "sort-packages": true
     },
     "minimum-stability": "stable"
 }

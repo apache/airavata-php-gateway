@@ -617,7 +617,7 @@ class CRUtilities
                     return Cache::get('CR-' . $id);
                 } else {
                     $computeResource = Airavata::getComputeResource(Session::get('authz-token'), $id);
-                    Cache::put('CR-' . $id, $computeResource, Config::get('pga_config.airavata')['app-catalog-cache-duration']);
+                    Cache::put('CR-' . $id, $computeResource, Config::get('pga_config.airavata')['app-catalog-cache-duration'] * 60);
                     return $computeResource;
                 }
             } else {

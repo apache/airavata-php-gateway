@@ -31,7 +31,6 @@ $title = Session::get("portal-title");
     @yield('content')
 </div>
 
-@show
 
 @section('scripts')
 @include('layout/fixed-scripts')

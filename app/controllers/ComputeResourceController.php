@@ -9,26 +9,24 @@ class ComputeResourceController extends BaseController
 
     public function __construct()
     {
-        $this->beforeFilter('verifyadmin');
+        $this->middleware('verifyadmin');
         Session::put("nav-active", "compute-resource");
 
     }
 
     public function createView()
     {
-        $this->beforeFilter('verifyeditadmin');
         Session::put("admin-nav", "cr-create");
         return View::make("resource/create");
     }
 
     public function createSubmit()
     {
-        $this->beforeFilter('verifyeditadmin');
         $hostAliases = Input::get("hostaliases");
         $ips = Input::get("ips");
         //Compute resource is by default enabled
         $computeDescription = array(
-            "hostName" => trim(Input::get("hostname")),
+            "hostName" => trim((string) Input::get("hostname")),
             "hostAliases" => array_unique(array_filter($hostAliases)),
             "ipAddresses" => array_unique(array_filter($ips)),
             "resourceDescription" => Input::get("description"),
@@ -41,7 +39,6 @@ class ComputeResourceController extends BaseController
 
     public function editView()
     {
-        $this->beforeFilter('verifyeditadmin');
         $data = CRUtilities::getEditCRData();
         $computeResourceId = "";
         if (Input::has("crId"))
@@ -58,14 +55,14 @@ class ComputeResourceController extends BaseController
             $addedJSP = array();
             $addedDMI = array();
             //var_dump( $computeResource->jobSubmissionInterfaces); exit;
-            if (count($computeResource->jobSubmissionInterfaces)) {
+            if (count((array) $computeResource->jobSubmissionInterfaces)) {
                 foreach ($computeResource->jobSubmissionInterfaces as $JSI) {
                     $jobSubmissionInterfaces[] = CRUtilities::getJobSubmissionDetails($JSI->jobSubmissionInterfaceId, $JSI->jobSubmissionProtocol);
                     $addedJSP[] = $JSI->jobSubmissionProtocol;
                 }
             }
             //var_dump( CRUtilities::getJobSubmissionDetails( $data["computeResource"]->jobSubmissionInterfaces[0]->jobSubmissionInterfaceId, 1) ); exit;
-            if (count($computeResource->dataMovementInterfaces)) {
+            if (count((array) $computeResource->dataMovementInterfaces)) {
                 foreach ($computeResource->dataMovementInterfaces as $DMI) {
                     $dataMovementInterfaces[] = CRUtilities::getDataMovementDetails($DMI->dataMovementInterfaceId, $DMI->dataMovementProtocol);
                     $addedDMI[] = $DMI->dataMovementProtocol;
@@ -86,11 +83,10 @@ class ComputeResourceController extends BaseController
 
     public function editSubmit()
     {
-        $this->beforeFilter('verifyeditadmin');
         $tabName = "";
         if (Input::get("cr-edit") == "resDesc") /* Modify compute Resource description */ {
             $computeDescription = CRUtilities::get_compute_resource(Input::get("crId"));
-            $computeDescription->hostName = trim(Input::get("hostname"));
+            $computeDescription->hostName = trim((string) Input::get("hostname"));
             $computeDescription->hostAliases = array_unique(array_filter(Input::get("hostaliases")));
             $computeDescription->ipAddresses = array_unique(array_filter(Input::get("ips")));
             $computeDescription->resourceDescription = Input::get("description");
@@ -229,14 +225,14 @@ class ComputeResourceController extends BaseController
             $addedJSP = array();
             $addedDMI = array();
             //var_dump( $computeResource->jobSubmissionInterfaces); exit;
-            if (count($computeResource->jobSubmissionInterfaces)) {
+            if (count((array) $computeResource->jobSubmissionInterfaces)) {
                 foreach ($computeResource->jobSubmissionInterfaces as $JSI) {
                     $jobSubmissionInterfaces[] = CRUtilities::getJobSubmissionDetails($JSI->jobSubmissionInterfaceId, $JSI->jobSubmissionProtocol);
                     $addedJSP[] = $JSI->jobSubmissionProtocol;
                 }
             }
             //var_dump( CRUtilities::getJobSubmissionDetails( $data["computeResource"]->jobSubmissionInterfaces[0]->jobSubmissionInterfaceId, 1) ); exit;
-            if (count($computeResource->dataMovementInterfaces)) {
+            if (count((array) $computeResource->dataMovementInterfaces)) {
                 foreach ($computeResource->dataMovementInterfaces as $DMI) {
                     $dataMovementInterfaces[] = CRUtilities::getDataMovementDetails($DMI->dataMovementInterfaceId, $DMI->dataMovementProtocol);
                     $addedDMI[] = $DMI->dataMovementProtocol;
@@ -257,7 +253,6 @@ class ComputeResourceController extends BaseController
 
     public function deleteActions()
     {
-        $this->beforeFilter('verifyeditadmin');
         $result = CRUtilities::deleteActions(Input::all());
         if (Input::has("jsiId")) {
             return Redirect::to("cr/edit?crId=" . Input::get("crId") . "#tab-jobSubmission")

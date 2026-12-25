@@ -347,7 +347,7 @@ class AppUtilities
                     return Cache::get('APP-' . $id);
                 } else {
                     $applicationInterface = Airavata::getApplicationInterface(Session::get('authz-token'), $id);
-                    Cache::put('APP-' . $id, $applicationInterface, Config::get('pga_config.airavata')['app-catalog-cache-duration']);
+                    Cache::put('APP-' . $id, $applicationInterface, Config::get('pga_config.airavata')['app-catalog-cache-duration'] * 60);
                     return $applicationInterface;
                 }
             } else {

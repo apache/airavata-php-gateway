@@ -86,7 +86,7 @@ class Keycloak {
 
         // Assemble POST parameters for the request.
         $post_fields = "client_id=" . urlencode($this->client_id) . "&client_secret=" . urlencode($this->client_secret) . "&grant_type=password";
-        $post_fields .= "&username=" . urlencode($username) . "&password=" . urlencode($password);
+        $post_fields .= "&username=" . urlencode($username) . "&password=" . urlencode((string) $password);
 
         // Obtain and return the access token from the response.
         curl_setopt($r, CURLOPT_POST, true);
@@ -223,7 +223,7 @@ class Keycloak {
         ));
 
         // Assemble POST parameters for the request.
-        $post_fields = "refresh_token=" . urlencode($refresh_token) . "&grant_type=refresh_token";
+        $post_fields = "refresh_token=" . urlencode((string) $refresh_token) . "&grant_type=refresh_token";
 
         // Obtain and return the access token from the response.
         curl_setopt($r, CURLOPT_POST, true);

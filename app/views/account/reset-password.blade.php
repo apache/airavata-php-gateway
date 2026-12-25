@@ -14,7 +14,7 @@
         {{{ Session::get("password-reset-error") }}}
     </div>
     @endif
-    @if ($errors->has())
+    @if ($errors->any())
     @foreach ($errors->all() as $error)
     {{ CommonUtilities::print_error_message($error) }}
     @endforeach

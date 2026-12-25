@@ -556,6 +556,7 @@ class TaskStatus {
 
 }
 
+#[\AllowDynamicProperties]
 class JobStatus {
   static $_TSPEC;
 

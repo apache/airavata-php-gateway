@@ -66,7 +66,7 @@
                                     </button>
                                 </div>
                             </div>
-                            @if( count( $gp->computeResourcePreferences) )
+                            @if( count((array) $gp->computeResourcePreferences) )
                             <div class="col-md-12">
                                 <h3>Existing Compute Resources :</h3>
                             </div>

@@ -53,7 +53,7 @@
                         </div>
                         <div class="form-group">
                             <label class="control-label">Host Aliases</label>
-                            @if( count( $computeResource->hostAliases) )
+                            @if( count((array) $computeResource->hostAliases) )
                             @foreach( $computeResource->hostAliases as $hostAlias )
                             <input class="form-control" value="{{$hostAlias}}" maxlength="30" name="hostaliases[]"/>
                             @endforeach
@@ -64,7 +64,7 @@
                         </div>
                         <div class="form-group">
                             <label class="control-label">IP Addresses</label>
-                            @if( count( $computeResource->ipAddresses))
+                            @if( count((array) $computeResource->ipAddresses))
                             @foreach( $computeResource->ipAddresses as $ip )
                             <input class="form-control" value="{{ $ip }}" maxlength="30" name="ips[]"/>
                             @endforeach

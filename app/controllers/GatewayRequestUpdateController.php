@@ -27,7 +27,7 @@ class GatewayRequestUpdateController extends BaseController
 
         $inputs = Input::all();
         $rules = array(
-            "email" => "required|email",
+            "email" => "required|email:filter",
         );
 
         $messages = array();

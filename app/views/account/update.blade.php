@@ -34,7 +34,7 @@
             <div class="row gateway-update-form">
                 <div class="col-md-offset-2 col-md-8">
 
-                    @if ($errors->has())
+                    @if ($errors->any())
                         @foreach ($errors->all() as $error)
                             {{ CommonUtilities::print_error_message($error) }}
                         @endforeach

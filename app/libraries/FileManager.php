@@ -37,15 +37,15 @@ class FileManager {
                 $files[$k] = array (
                     'name' => $i['name'],
                     'size' => '---',
-                    'date' => date('Y-m-d H:i:s', $i['date']),
+                    'date' => date('Y-m-d H:i:s', (int) $i['date']),
                     'perm' => FileManager::unix_perm_string($i['fileperms']),
                     'folder' => True
                 );
             } else {
                 $files[$k] = array(
                     'name' => $i['name'],
-                    'size' => FileManager::human_filesize($i['size']),
-                    'date' => date('Y-m-d H:i:s', $i['date']),
+                    'size' => FileManager::human_filesize((int) $i['size']),
+                    'date' => date('Y-m-d H:i:s', (int) $i['date']),
                     'perm' => FileManager::unix_perm_string($i['fileperms']),
                     'folder' => False
                 );
@@ -217,7 +217,7 @@ class FileManager {
      */
     private static function get_file_info($file, $returned_values = array('name', 'server_path', 'size', 'date')) {
         if (!file_exists($file)) {
-            return FALSE;
+            return array_fill_keys($returned_values, null);
         }
 
         if (is_string($returned_values)) {

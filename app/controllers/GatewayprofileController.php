@@ -4,7 +4,7 @@ class GatewayprofileController extends BaseController {
 
 	public function __construct()
 	{
-		$this->beforeFilter('verifyadmin');
+		$this->middleware('verifyadmin');
 		Session::put("nav-active", "gateway-profile");
 	}
 

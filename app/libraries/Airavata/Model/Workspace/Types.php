@@ -147,6 +147,7 @@ class Group {
 
 }
 
+#[\AllowDynamicProperties]
 class Project {
   static $_TSPEC;
 
@@ -625,6 +626,7 @@ class User {
 
 }
 
+#[\AllowDynamicProperties]
 class Gateway {
   static $_TSPEC;
 

@@ -254,7 +254,7 @@ class UserSettingsController extends BaseController
     public function showUpdateEmailView() {
         try {
             $userProfile = UserProfileUtilities::get_user_profile(Session::get("username"));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             Log::error("Failed to retrieve user profile. Error: " . $e->getMessage());
             return View::make("account/user-profile-update-email", array(
                 "email" => null
@@ -274,9 +274,9 @@ class UserSettingsController extends BaseController
             EmailUtilities::sendVerifyUpdatedEmailAccount($username, $user_profile->firstName, $user_profile->lastName, $newEmail);
             Session::put("UserSettingsController_newEmail", $newEmail);
             return Redirect::to("account/user-profile")->with("message",
-                "Confirmation email has been sent to " . htmlspecialchars($newEmail)
+                "Confirmation email has been sent to " . htmlspecialchars((string) $newEmail)
                 . ". Please click on the confirmation link in the email once you receive it.");
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             return View::make("account/user-profile-update-email", array(
                 "email" => Input::get("newEmail"),
                 "errorMessage" => "An error occurred while trying to submit updated email address: " . $e->getMessage()

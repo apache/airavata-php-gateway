@@ -59,7 +59,7 @@
         @endif
         </div>
 
-        @if ($errors->has())
+        @if ($errors->any())
             @foreach ($errors->all() as $error)
                 {{ CommonUtilities::print_error_message($error) }}
             @endforeach
@@ -135,7 +135,7 @@
                                             if( $timeDifference < 0)
                                                 $addOrSubtract = "+";
 
-                                            $creationTime = date('m/d/Y h:i:s A', intval( strtotime( $addOrSubtract . " " . Session::get("user_timezone") . " hours", $gp->requestCreationTime/1000) ) );
+                                            $creationTime = date('m/d/Y h:i:s A', intval( strtotime( $addOrSubtract . " " . Session::get("user_timezone") . " hours", (int) ($gp->requestCreationTime/1000)) ) );
                                         ?>
                                         <td>{{ $creationTime}}</td>
                                         <td>{{ $gp->gatewayAdminFirstName }} {{ $gp->gatewayAdminLastName }} </td>

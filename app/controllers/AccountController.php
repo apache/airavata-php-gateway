@@ -1,5 +1,7 @@
 <?php
 
+use PHPMailer\PHPMailer\PHPMailer;
+
 class AccountController extends BaseController
 {
     const PASSWORD_VALIDATION = "required|min:6|max:48|regex:/^.*(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@!$#*&]).*$/";
@@ -29,7 +31,7 @@ class AccountController extends BaseController
             "username" => "required|min:6|regex:/^[a-z0-9_-]+$/",
             "password" => self::PASSWORD_VALIDATION,
             "confirm_password" => "required|same:password",
-            "email" => "required|email",
+            "email" => "required|email:filter",
             "confirm_email" => "required|same:email",
         );
 
@@ -119,7 +121,7 @@ class AccountController extends BaseController
     public function loginSubmit()
     {
         if (CommonUtilities::form_submitted()) {
-            $username = strtolower(Input::get("username"));
+            $username = strtolower((string) Input::get("username"));
 
             $password = $_POST['password'];
             $response = Keycloak::authenticate($username, $password);
@@ -200,7 +202,7 @@ class AccountController extends BaseController
     }
 
     public function apiLoginSubmit() {
-        $username = strtolower(Input::get("username"));
+        $username = strtolower((string) Input::get("username"));
         $password = Input::get("password");
         $response = Keycloak::authenticate($username, $password);
         return Response::json($response);
@@ -361,7 +363,7 @@ class AccountController extends BaseController
 
     public function forgotPasswordSubmit()
     {
-        $username = strtolower(Input::get("username"));
+        $username = strtolower((string) Input::get("username"));
         if(empty($username)){
             CommonUtilities::print_error_message("Please provide a valid username");
             return View::make("account/forgot-password");

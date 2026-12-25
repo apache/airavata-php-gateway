@@ -19,8 +19,8 @@ class ExperimentController extends BaseController
 
     public function __construct()
     {
-        $this->beforeFilter('verifylogin');
-        $this->beforeFilter('verifyauthorizeduser');
+        $this->middleware('verifylogin');
+        $this->middleware('verifyauthorizeduser');
         Session::put("nav-active", "experiment");
     }
 
@@ -38,7 +38,7 @@ class ExperimentController extends BaseController
             $appInterfaces = AppUtilities::get_all_applications();
             foreach($appInterfaces as $id=>$name){
                 if($id == $_POST['application']){
-                    Session::put('exp_create_app_id', AppUtilities::get_application_interface($id)->applicationModules[0]);
+                    Session::put('exp_create_app_id', AppUtilities::get_application_interface($id)->applicationModules[0] ?? null);
                 }
             }
 
@@ -103,7 +103,7 @@ class ExperimentController extends BaseController
                     $expId = ExperimentUtilities::create_experiment();
                 else
                     return Redirect::to("experiment/create")->with("error-message", "Validate the number of nodes, CPUs and the wall time limit");
-            } catch (Exception $ex) {
+            } catch (Throwable $ex) {
                 Log::error("Failed to create experiment!");
                 Log::error($ex);
                 return Redirect::to("experiment/create")->with("error-message", "Failed to create experiment: " . $ex->getMessage());
@@ -120,7 +120,7 @@ class ExperimentController extends BaseController
                     <a href=' . URL::to('/') . '"/experiment/summary?expId=' . $expId . '">go directly</a> to experiment summary page.</p>');
 
             }*/
-            return Redirect::to('experiment/summary?expId=' . urlencode($expId));
+            return Redirect::to('experiment/summary?expId=' . urlencode((string) $expId));
         } else
             return Redirect::to("home")->with("message", "Something went wrong here. Please file a bug report using the link in the Help menu.");
     }
@@ -290,7 +290,7 @@ class ExperimentController extends BaseController
         $appInterfaces = AppUtilities::get_all_applications();
         foreach($appInterfaces as $id=>$name) {
             if ($id == $experiment->executionId) {
-                $appId = AppUtilities::get_application_interface($id)->applicationModules[0];
+                $appId = AppUtilities::get_application_interface($id)->applicationModules[0] ?? null;
             }
         }
 
@@ -384,10 +384,14 @@ class ExperimentController extends BaseController
                 ));
             }
             else {
-                Redirect::to("experiment/summary?expId=" . urlencode($experiment->experimentId))->with("error", "You do not have permission to edit this experiment");
+                return Redirect::to("experiment/summary?expId=" . urlencode($experiment->experimentId))->with("error", "You do not have permission to edit this experiment");
             }
         }else {
-            return View::make("experiment/no-sharing-edit", array("expInputs" => $experimentInputs));
+            return View::make("experiment/no-sharing-edit", array("expInputs" => $experimentInputs,
+                "cpusPerNode" => $cpusPerNode,
+                "appDeploymentDefaults" => $appDeploymentDefaults,
+                "queueDefaults" => $queueDefaults
+            ));
         }
     }
 
@@ -395,10 +399,10 @@ class ExperimentController extends BaseController
     {
         try{
             $cloneId = ExperimentUtilities::clone_experiment(Input::get('expId'), Input::get('projectId'));
-            return Redirect::to('experiment/edit?expId=' . urlencode($cloneId));
+            return Redirect::to('experiment/edit?expId=' . urlencode((string) $cloneId));
         }catch (Exception $ex){
             Log::error($ex);
-            return Redirect::to("experiment/summary?expId=" . urlencode(Input::get('expId')))
+            return Redirect::to("experiment/summary?expId=" . urlencode((string) Input::get('expId')))
                 ->with("cloning-error", "Failed to clone experiment: " . $ex->getMessage());
         }
     }
@@ -418,13 +422,13 @@ class ExperimentController extends BaseController
                 $updatedExperiment = ExperimentUtilities::apply_changes_to_experiment($experiment, Input::all());
             } else {
                 $errMessage = "Validate the number of nodes, CPUs and the wall time limit";
-                return Redirect::to("experiment/edit?expId=" . urlencode(Input::get('expId')))->with("error-message", $errMessage);
+                return Redirect::to("experiment/edit?expId=" . urlencode((string) Input::get('expId')))->with("error-message", $errMessage);
             }
-        } catch (Exception $ex) {
+        } catch (Throwable $ex) {
             $errMessage = "Failed to update experiment: " . $ex->getMessage();
             Log::error($errMessage);
             Log::error($ex);
-            return Redirect::to("experiment/edit?expId=" . urlencode(Input::get('expId')))->with("error-message", $errMessage);
+            return Redirect::to("experiment/edit?expId=" . urlencode((string) Input::get('expId')))->with("error-message", $errMessage);
         }
 
         if(Config::get('pga_config.airavata')["data-sharing-enabled"]){
@@ -592,7 +596,7 @@ class ExperimentController extends BaseController
             $sharing_info = json_decode(json_encode(Input::json()->all()));
             ExperimentUtilities::update_experiment_sharing(Input::get('expId'), $sharing_info);
             return Response::json(array("success" => true));
-        }catch (Exception $ex){
+        }catch (Throwable $ex){
             Log::error("failed to update sharing for experiment", array(Input::all()));
             Log::error($ex);
             return Response::json(array("success" => false, "error" => "Error: failed to update sharing: " . $ex->getMessage()));

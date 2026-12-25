@@ -293,7 +293,7 @@ class CommonUtilities
                 <div class="notification">
                     <div class="notification-title ' . $textColor . '">' . $notice->title . '</div>
                     <div class="notification-description"><strong>' . $notice->notificationMessage . '</strong></div>
-                    <div class="notification-ago time" unix-time="' . $notice->publishedTime/1000 . '">' . date("m/d/Y h:i:s A T", $notice->publishedTime/1000) . '</div>
+                    <div class="notification-ago time" unix-time="' . $notice->publishedTime/1000 . '">' . date("m/d/Y h:i:s A T", (int) ($notice->publishedTime/1000)) . '</div>
                     <div class="notification-icon"></div>
                 </div> <!-- / .notification -->
                 ';
@@ -408,7 +408,7 @@ class CommonUtilities
         if( $timeDifference < 0)
             $addOrSubtract = "+";
 
-        return strtotime( $addOrSubtract . " " . abs($timeDifference) . " hours", $utcTime);
+        return strtotime( $addOrSubtract . " " . abs((float) $timeDifference) . " hours", (int) $utcTime);
     }
 
     /**
@@ -421,7 +421,7 @@ class CommonUtilities
         if( $timeDifference > 0)
             $addOrSubtract = "+";
 
-        return strtotime( $addOrSubtract . " " . abs($timeDifference) . " hours", $localTime);
+        return strtotime( $addOrSubtract . " " . abs((float) $timeDifference) . " hours", $localTime);
     }
 
     public static function isAiravataUp() {

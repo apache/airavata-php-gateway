@@ -389,6 +389,7 @@ class UserConfigurationDataModel {
  * experimentDescription:
  *    The verbose description of the experiment. This is an optional parameter.
  */
+#[\AllowDynamicProperties]
 class ExperimentModel {
   static $_TSPEC;
 

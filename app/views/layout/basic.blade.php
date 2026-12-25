@@ -75,7 +75,6 @@ var fullName = {{ json_encode(Session::get("user-profile")->firstName . " " . Se
 }
 </style>
 
-@show
 
 
 @section('scripts')

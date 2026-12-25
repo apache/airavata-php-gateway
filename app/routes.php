@@ -49,7 +49,7 @@ Route::get("confirm-user-registration", "AccountController@confirmAccountCreatio
 Route::post("confirm-user-registration", "AccountController@confirmAccountCreation");
 
 Route::get("setUserTimezone", function () {
-    Session::set("user_timezone", Input::get("timezone"));
+    Session::put("user_timezone", Input::get("timezone"));
 });
 
 Route::get("allocation-request", "AccountController@allocationRequestView");
@@ -137,7 +137,7 @@ Route::get("experiment/unshared-users", "ExperimentController@unsharedUsers");
 Route::post("experiment/update-sharing", "ExperimentController@updateSharing");
 
 Route::get("download", function(){
-    if(Input::has("path") && (0 == strpos(Input::get("path"), Session::get('username'))
+    if(Input::has("path") && (0 == strpos(Input::get("path"), (string) Session::get('username'))
             || 0 == strpos(Input::get("path"), "/" . Session::get('username')))){
         $path = Input::get("path");
 
@@ -303,7 +303,7 @@ Route::get("datacat/summary", "DataCatController@summary");
 
 //Management Dashboard
 //Added to reroute the admin page to the new django portal
-if(  Config::get('pga_config.portal')['super-admin-portal'] == false and  Config::get('pga_config.portal')['reroute-to-django'] == true){
+if(  Config::get('pga_config.portal.super-admin-portal') == false and  Config::get('pga_config.portal.reroute-to-django') == true){
   Route::get("admin/dashboard", "AdminController@reRoute");
 }
 else{
@@ -406,23 +406,7 @@ Route::get("airavata/down", function () {
     return View::make("server-down");
 });
 
-/*
- * Test Routes.
-*/
-
-Route::get("testjob", function () {
-    return Markdown::render( View::make('edit-mode'));
-});
-
-/*handling errors on production */
-App::missing(function($exception)
-{
-    return Response::view('error', array(), 404);
-});
-
-/*
- * Following base Routes need to be at the bottom.
-*/
-Route::controller("home", "HomeController");
-
-Route::controller("/", "HomeController");
+Route::get("home", "HomeController@getIndex");
+Route::get("home/index", "HomeController@getIndex");
+Route::get("index", "HomeController@getIndex");
+Route::get("/", "HomeController@getIndex");
