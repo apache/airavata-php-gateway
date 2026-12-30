@@ -16,8 +16,8 @@ class ProjectController extends BaseController
 
     public function __construct()
     {
-        $this->beforeFilter('verifylogin');
-        $this->beforeFilter('verifyauthorizeduser');
+        $this->middleware('verifylogin');
+        $this->middleware('verifyauthorizeduser');
         Session::put("nav-active", "project");
 
     }
@@ -111,9 +111,9 @@ class ProjectController extends BaseController
 
                 try {
                     ProjectUtilities::update_project(Input::get("projectId"), $projectDetails);
-                } catch (Exception $ex) {
+                } catch (Throwable $ex) {
                     // Decode JSON into assoc. array
-                    $shareSettings = json_decode(Input::get('share-settings'), true);
+                    $shareSettings = json_decode((string) Input::get('share-settings'), true);
                     return $this->createEditView(Input::get("projectId"), $projectDetails, $shareSettings)->with("errorMessage", "Failed to update project: " . $ex->getMessage());
                 }
             }
@@ -124,7 +124,7 @@ class ProjectController extends BaseController
                 return $this->createEditView(Input::get("projectId"), $projectDetails, null)->with("errorMessage", "Failed to update project: " . $ex->getMessage());
             }
         }
-        return Redirect::to("project/summary?projId=" . urlencode(Input::get("projectId")))->with("project_edited", true);
+        return Redirect::to("project/summary?projId=" . urlencode((string) Input::get("projectId")))->with("project_edited", true);
     }
 
     /**

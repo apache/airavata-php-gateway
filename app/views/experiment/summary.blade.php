@@ -48,7 +48,7 @@
         // Check for a status change every 3 seconds
         var statusChangeInterval = setInterval(function () {
             if (($.trim($(".exp-status").html()) != "COMPLETED" && $.trim($(".exp-status").html()) != "FAILED"
-                    && $.trim($(".exp-status").html()) != "CANCELLED") && autoRefresh) {
+                    && $.trim($(".exp-status").html()) != "CANCELED") && autoRefresh) {
                 $.ajax({
                     type: "GET",
                     url: "{{URL::to('/') }}/experiment/summary",
@@ -60,7 +60,7 @@
                             return;
                         }
 
-                        data = $.parseJSON( data);
+                        data = JSON.parse( data);
 
                         // Convert jobDetails to a map of jobStatuses
                         var jobStatuses = {};
@@ -90,14 +90,14 @@
             }
 
             $(this).find('.btn').toggleClass('active');
-            if ($(this).find('.btn-primary').size()>0) {
+            if ($(this).find('.btn-primary').length>0) {
                 $(this).find('.btn').toggleClass('btn-primary');
             }
             $(this).find('.btn').toggleClass('btn-default');
         });
 
         $('#refresh-experiment').click(function() {
-            window.location.replace("{{URL::to('/') }}/experiment/summary?expId={{ urlencode(Input::get('expId')) }}&isAutoRefresh=" + autoRefresh);
+            window.location.replace("{{URL::to('/') }}/experiment/summary?expId={{ urlencode((string) Input::get('expId')) }}&isAutoRefresh=" + autoRefresh);
         });
 
         $('.modal, #share-box').on('show', function (e) {

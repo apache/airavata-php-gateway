@@ -18,6 +18,7 @@
         <h3>Create a Resource</h3>
 
         <form role="form" method="POST" action="{{ URL::to('/') }}/sr/create">
+            @csrf
             <div class="form-group required">
                 <label class="control-label">Host Name</label>
                 <input class="form-control hostName" maxlength="100" name="hostname" required="required"/>

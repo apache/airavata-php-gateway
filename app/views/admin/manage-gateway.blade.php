@@ -59,7 +59,7 @@
         @endif
         </div>
 
-        @if ($errors->has())
+        @if ($errors->any())
             @foreach ($errors->all() as $error)
                 {{ CommonUtilities::print_error_message($error) }}
             @endforeach
@@ -135,7 +135,7 @@
                                             if( $timeDifference < 0)
                                                 $addOrSubtract = "+";
 
-                                            $creationTime = date('m/d/Y h:i:s A', intval( strtotime( $addOrSubtract . " " . Session::get("user_timezone") . " hours", $gp->requestCreationTime/1000) ) );
+                                            $creationTime = date('m/d/Y h:i:s A', intval( strtotime( $addOrSubtract . " " . Session::get("user_timezone") . " hours", (int) ($gp->requestCreationTime/1000)) ) );
                                         ?>
                                         <td>{{ $creationTime}}</td>
                                         <td>{{ $gp->gatewayAdminFirstName }} {{ $gp->gatewayAdminLastName }} </td>
@@ -195,6 +195,7 @@
 <div class="add-compute-resource-block hide">
     <div class="well">
         <form action="{{URL::to('/')}}/gp/add-crp" method="POST">
+            @csrf
             <input type="hidden" name="gatewayId" id="gatewayId" value="">
 
             <div class="input-group">
@@ -214,6 +215,7 @@
 <div class="add-data-storage-preference-block hide">
     <div class="well">
         <form action="{{URL::to('/')}}/gp/add-srp" method="POST">
+            @csrf
             <input type="hidden" name="gatewayId" id="gatewayId" value="">
 
             <div class="input-group">
@@ -237,7 +239,8 @@
      aria-hidden="true" data-backdrop="static" >
     <div class="modal-dialog">
         <div class="modal-content">
-            <form action="{{URL::to('/')}}/admin/update-gateway-request" id="update-gateway-request" method="GET">
+            <form action="{{URL::to('/')}}/admin/update-gateway-request" id="update-gateway-request" method="POST">
+                @csrf
             
                 <div class="modal-header">
                     <button type="button" class="close update-gateway-request-close-modal" data-dismiss="modal" aria-label="Close" ><span
@@ -350,7 +353,8 @@
      aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <form action="{{URL::to('/')}}/admin/update-gateway-request" method="GET">
+            <form action="{{URL::to('/')}}/admin/update-gateway-request" method="POST">
+                @csrf
             
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
@@ -382,6 +386,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/gp/remove-cr" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Remove Compute Resource Confirmation</h3>
@@ -411,6 +416,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/gp/remove-sr" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Remove Storage Resource Confirmation</h3>
@@ -457,7 +463,7 @@
 @parent
 {{ HTML::script('js/gateway.js') }}
 {{ HTML::script('js/moment.js')}}
-{{ HTML::script('js/datetimepicker-3.1.3.js')}}
+{{ HTML::script('js/datetimepicker.js')}}
 
 <script>
     //make first tab of accordion open by default.
@@ -495,7 +501,7 @@
                 else
                     crForm.find(".alert-danger").removeClass("hide");
             }
-        }).complete( function(){
+        }).always( function(){
             crForm.find(".loading-gif").addClass("hide");
             setTimeout( function(){
                 crForm.find(".alert-success").addClass("hide");
@@ -521,7 +527,7 @@
                 else
                     srForm.find(".alert-danger").removeClass("hide");
             }
-        }).complete( function(){
+        }).always( function(){
             srForm.find(".loading-gif").addClass("hide");
             setTimeout( function(){
                 srForm.find(".alert-success").addClass("hide");
@@ -604,11 +610,11 @@
         var gatewayObject = $(this).data("gatewayobject");
         var gatewayId = gatewayObject.gatewayId;
         if( gatewayId == undefined){
-            gatewayObject = $.parseJSON( $(this).data("gatewayobject"));
+            gatewayObject = JSON.parse( $(this).data("gatewayobject"));
             gatewayId = gatewayObject.gatewayId;
         }
 
-        var gatewayApprovalStatuses = $.parseJSON( $(".gatewayApprovalStatuses").val() );
+        var gatewayApprovalStatuses = JSON.parse( $(".gatewayApprovalStatuses").val() );
 
         $(".onTenantLoad").removeClass("hide");
         $(".gatewayid-for-approval").val( gatewayId).html(  gatewayId);
@@ -784,7 +790,7 @@
 
         $.ajax({
             url: "{{URL::to('/')}}/admin/update-gateway-request",
-            method: "GET",
+            method: "POST",
             data: updateGatewayData,
             dataType: 'json'
         }).done( function( data){
@@ -846,7 +852,7 @@
         else
         {
             $(".gatewayRow").slideUp();
-            var gatewayApprovalStatuses = $.parseJSON( $(".gatewayApprovalStatuses").val() );
+            var gatewayApprovalStatuses = JSON.parse( $(".gatewayApprovalStatuses").val() );
             $(".gatewayStatus-" + statusToShow ).slideDown();
         }
     });
@@ -861,28 +867,19 @@
     /* making datetimepicker work for reservation start and end date kept in compute-resource-preferences blade*/
 
     $('.datetimepicker1').datetimepicker({
-        pick12HourFormat: false
-        //pickTime: false
+        useCurrent: false,
+        allowInputToggle: true
     });
     $('.datetimepicker2').datetimepicker({
-        pick12HourFormat: false
-        //pickTime: false
-    });
-
-    $(".datetimepicker1 input").focus( function(){
-        $(this).parent().find(".glyphicon-calendar").click();
-    });
-    $(".datetimepicker2 input").focus( function(){
-        $(this).parent().find(".glyphicon-calendar").click();
+        useCurrent: false,
+        allowInputToggle: true
     });
 
     $(".datetimepicker1").on("dp.change", function (e) {
-        $('.datetimepicker2').data("DateTimePicker").setMinDate(e.date);
-        $(this).find(".glyphicon-calendar").click();
+        $('.datetimepicker2').data("DateTimePicker").minDate(e.date);
     });
     $(".datetimepicker2").on("dp.change", function (e) {
-        $('.datetimepicker1').data("DateTimePicker").setMaxDate(e.date);
-        $(this).find(".glyphicon-calendar").click();
+        $('.datetimepicker1').data("DateTimePicker").maxDate(e.date);
     });
 
 

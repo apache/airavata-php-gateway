@@ -64,6 +64,7 @@
                 {{--</div>--}}
                 <div class="add-role col-md-6">
                     <form role="form" action="{{URL::to('/')}}/admin/add-role" method="POST" class="add-role-form">
+                        @csrf
                         <div class="form-group">
                             <label>Enter Role Name</label>
                             <input type="text" name="role" class="form-control"/>
@@ -96,6 +97,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/admin/delete-role" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Delete Role Confirmation</h3>
@@ -155,7 +157,7 @@
             data: {
                 role: roleName
             }
-        }).success( function( data){
+        }).done( function( data){
             data = parseInt(data);
             if( data === parseInt(data, 10)){
                 $(".role-user-count").html( data);
@@ -166,7 +168,7 @@
                 $(".loading-count").after("<h4 class='problem-retrieving-count alert alert-warning'>There was a problem retrieving number of users connected with this role. Do you still want to delete the role - " + roleName + "?</h4>");
                 $(".loading-count").addClass("hide");
             }
-        }).error( function(){
+        }).fail( function(){
             $(".loading-count").after("<h4 class='problem-retrieving-count alert alert-warning'>There was a problem retrieving number of users connected with this role. Do you still want to delete the role - " + roleName + "?</h4>");
             $(".loading-count").addClass("hide");
         });

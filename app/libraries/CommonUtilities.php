@@ -1,4 +1,5 @@
 <?php
+use Airavata\API\Error\AuthorizationException;
 use Airavata\Model\Workspace\Notification;
 use Airavata\Model\Workspace\NotificationPriority;
 
@@ -94,6 +95,22 @@ class CommonUtilities
         }
     }
 
+    /** A provider who is also an administrator keeps every administrator option. */
+    public static function isOnlyGatewayProvider()
+    {
+        return Session::has("gateway-provider") && !Session::has("admin") && !Session::has("admin-read-only");
+    }
+
+    /** The list that $load returns, or an empty one if Airavata does not let this user see it. */
+    public static function listUnlessRefused(callable $load)
+    {
+        try {
+            return $load();
+        } catch (AuthorizationException $refusal) {
+            return [];
+        }
+    }
+
     /**
      * Create navigation bar
      * Used for all pages
@@ -103,7 +120,7 @@ class CommonUtilities
         $menus = array();
         if  ( Session::has('loggedin') && 
             ( Session::has('authorized-user') || Session::has('admin') || Session::has('admin-read-only')) &&
-              !Session::has("gateway-provider")
+              !self::isOnlyGatewayProvider()
             ) {
             $menus = array
             (
@@ -191,7 +208,7 @@ class CommonUtilities
         $active = "";
         if(Session::has('loggedin') && 
             (Session::has('authorized-user') || Session::has('admin') || Session::has('admin-read-only')) &&
-            !Session::has("gateway-provider")
+            !self::isOnlyGatewayProvider()
         ){
             if( Session::get("nav-active") == "storage")
                 $active = "active";
@@ -219,7 +236,7 @@ class CommonUtilities
                 $navbar .= CommonUtilities::get_notices_ui( $notices);
             }
 
-            if ( (Session::has("admin") || Session::has("admin-read-only")) && !Session::has("gateway-provider") )
+            if ( Session::has("admin") || Session::has("admin-read-only") )
                 $navbar .= '<li class="' . $active . '"><a href="' . URL::to("/") . '/admin/dashboard"><span class="glyphicon glyphicon-user"></span>Admin Dashboard</a></li>';
             else if ( Session::has("gateway-provider"))
                 $navbar .= '<li class="' . $active . '"><a href="' . URL::to("/") . '/admin/dashboard"><span class="glyphicon glyphicon-user"></span>Dashboard</a></li>';
@@ -293,7 +310,7 @@ class CommonUtilities
                 <div class="notification">
                     <div class="notification-title ' . $textColor . '">' . $notice->title . '</div>
                     <div class="notification-description"><strong>' . $notice->notificationMessage . '</strong></div>
-                    <div class="notification-ago time" unix-time="' . $notice->publishedTime/1000 . '">' . date("m/d/Y h:i:s A T", $notice->publishedTime/1000) . '</div>
+                    <div class="notification-ago time" unix-time="' . $notice->publishedTime/1000 . '">' . date("m/d/Y h:i:s A T", (int) ($notice->publishedTime/1000)) . '</div>
                     <div class="notification-icon"></div>
                 </div> <!-- / .notification -->
                 ';
@@ -324,12 +341,7 @@ class CommonUtilities
         </div><div class="slimScrollBar" style=""></div>
 
         <div class="slimScrollRail" style=""></div></div> <!-- / .notifications-list -->';
-        // NOTE: There is a legacy issue where gateway-provider users were also
-        // given the admin role.  To allow gateway-provider users to see
-        // notifications but not be able to manage them we have to check that
-        // the user doesn't have the gateway-provider role.
-        // if ( Session::has("admin") && !Session::has("gateway-provider"))
-        if ( Session::has("admin") && !Session::has("gateway-provider"))
+        if ( Session::has("admin") )
         {        
             $noticesUI .= '<a href="' . URL::to('/') . '/admin/dashboard/notices" class="notifications-link">Manage Notifications</a>';
         }
@@ -408,7 +420,7 @@ class CommonUtilities
         if( $timeDifference < 0)
             $addOrSubtract = "+";
 
-        return strtotime( $addOrSubtract . " " . abs($timeDifference) . " hours", $utcTime);
+        return strtotime( $addOrSubtract . " " . abs((float) $timeDifference) . " hours", (int) $utcTime);
     }
 
     /**
@@ -421,7 +433,7 @@ class CommonUtilities
         if( $timeDifference > 0)
             $addOrSubtract = "+";
 
-        return strtotime( $addOrSubtract . " " . abs($timeDifference) . " hours", $localTime);
+        return strtotime( $addOrSubtract . " " . abs((float) $timeDifference) . " hours", $localTime);
     }
 
     public static function isAiravataUp() {

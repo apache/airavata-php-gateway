@@ -116,6 +116,11 @@ Theme landing page content should be added to  theme1/partials/template.blade.ph
 Any other pages ( outside of PGA Dashboard) can also be created inside theme1/partials/<page1.blade.php> and can be referenced/linked from anywhere inside the theme pages with the link: '{{URL::to('/')}}/pages/page1' ( blade.php does not need to be written). This helps to add global links to THEME HEADER like About, Contact, Documentation etc.
 
 
+FORMS:
+------------
+Every form that is sent with POST needs @csrf inside it: <form method="POST" action="..."> @csrf ... </form>.
+Ajax requests made with jQuery to the portal carry the token by themselves.
+
 THEME FOOTER:
 ------------
 Global theme footer can be added to THEME FOOTER layer. It is recommended that all script files and/or their links are added in Theme footer instead of Header unless necessary.

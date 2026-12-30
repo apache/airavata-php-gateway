@@ -33,13 +33,14 @@
                         {{ Session::forget("errorMessages") }}
                     @endif
 
-                    @if ($errors->has())
+                    @if ($errors->any())
                         @foreach ($errors->all() as $error)
                             {{ CommonUtilities::print_error_message($error) }}
                         @endforeach
                     @endif
 
-                    <form id="add-tenant-form" action="{{ URL::to('/') }}/admin/add-new-gateway">
+                    <form id="add-tenant-form" action="{{ URL::to('/') }}/admin/add-new-gateway" method="POST">
+                        @csrf
                         <div class="col-md-12 text-center" style="margin-top:20px;">
                             <h3>Add your Gateway now!</h3>
                         </div>

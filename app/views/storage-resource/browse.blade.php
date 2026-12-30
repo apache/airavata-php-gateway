@@ -100,6 +100,7 @@
          aria-hidden="true">
         <div class="modal-dialog">
             <form action="{{URL::to('/')}}/sr/delete-sr" method="POST">
+                @csrf
                 <div class="modal-content">
                     <div class="modal-header">
                         <h3 class="text-center">Delete Data Storage Resource Confirmation</h3>

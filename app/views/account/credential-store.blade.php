@@ -56,6 +56,7 @@
                 <div class="col-md-6">
                     @if ($credentialSummary->token != $defaultCredentialToken)
                     <form style="display: inline" action="{{ URL::to('/') }}/account/set-default-credential" method="post">
+                        @csrf
                         <input type="hidden" name="defaultToken" value="{{$credentialSummary->token}}"/>
                         <button type="submit" class="btn btn-default" title="Test">Make Default</button>
                     </form>
@@ -77,12 +78,13 @@
             <h3 class="panel-title">Add SSH Key</h3>
         </div>
         <div class="panel-body">
-            @if ($errors->has())
+            @if ($errors->any())
             @foreach ($errors->all() as $error)
             {{ CommonUtilities::print_error_message($error) }}
             @endforeach
             @endif
             <form id="add-credential" class="form-inline" action="{{ URL::to('/') }}/account/add-credential" method="post">
+                @csrf
                 <div id="credential-description-form-group" class="form-group">
                     <label for="credential-description" class="sr-only">Description for new SSH key</label>
                     <input type="text" id="credential-description" name="credential-description"
@@ -99,6 +101,7 @@
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/account/delete-credential" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center" id="delete-credential-modal-title">Delete SSH Public Key</h3>
@@ -150,7 +153,7 @@ $('#credential-description').on('keyup input change', function(event){
     }
 });
 
-var clipboard = new Clipboard('.copy-credential');
+var clipboard = new ClipboardJS('.copy-credential');
 clipboard.on('success', function(e){
     // Show 'Copied!' tooltip for 2 seconds on successful copy
     $(e.trigger).tooltip('show');

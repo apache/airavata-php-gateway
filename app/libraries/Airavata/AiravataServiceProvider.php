@@ -1,81 +1,50 @@
 <?php namespace Airavata;
 
-use Illuminate\Routing\UrlGenerator;
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Config;
 use Airavata\API\AiravataClient;
-use Thrift\Transport\TSocket;
-use Thrift\Protocol\TBinaryProtocol;
-use Illuminate\Routing\Redirector;
+use Airavata\Service\Iam\Admin\Services\CPI\IamAdminServicesClient;
+use Airavata\Service\Profile\Groupmanager\CPI\GroupManagerServiceClient;
+use Airavata\Service\Profile\Tenant\CPI\TenantProfileServiceClient;
+use Airavata\Service\Profile\User\CPI\UserProfileServiceClient;
+use Illuminate\Support\ServiceProvider;
+use Thrift\Transport\TSSLSocket;
 
-class AiravataServiceProvider extends ServiceProvider {
-
-	/**
-	 * Indicates if loading of the provider is deferred.
-	 *
-	 * @var bool
-	 */
-	protected $defer = false;
-
-    /**
-     * Bootstrap the application events.
-     *
-     * @return void
-     */
-    public function boot()
+/** Registers the Thrift clients behind the facades in Airavata\Facades. Each connects on first use. */
+class AiravataServiceProvider extends ServiceProvider
+{
+    public function register()
     {
-        $this->package('airavata/airavata');
+        $this->app->singleton('airavata', fn () => new AiravataClient($this->connect('airavata')));
+
+        $this->registerProfileService('group_manager_services', 'GroupManagerService', GroupManagerServiceClient::class);
+        $this->registerProfileService('iam_admin_services', 'IamAdminServices', IamAdminServicesClient::class);
+        $this->registerProfileService('tenant_profile_services', 'TenantProfileService', TenantProfileServiceClient::class);
+        $this->registerProfileService('user_profile_services', 'UserProfileService', UserProfileServiceClient::class);
     }
 
-	/**
-	 * Register the service provider.
-	 *
-	 * @return void
-	 */
-	public function register()
-	{
-        //registering service provider
-        $this->app['airavata'] = $this->app->share(function($app)
-        {
-            try{
-                $transport = new TSocket(
-                    Config::get('pga_config.airavata')['airavata-server'],
-                    Config::get('pga_config.airavata')['airavata-port']
-                );
-                $transport->setRecvTimeout( Config::get('pga_config.airavata')['airavata-timeout']);
-                $transport->setSendTimeout( Config::get('pga_config.airavata')['airavata-timeout']);
+    private function registerProfileService($abstract, $serviceName, $clientClass)
+    {
+        $this->app->singleton($abstract, fn () => new $clientClass($this->connect('airavata-profile-service', $serviceName)));
+    }
 
-                $protocol = new TBinaryProtocol($transport);
-                $transport->open();
-
-                $client = new AiravataClient($protocol);
-
-            }catch (\Exception $ex){
-                throw new \Exception("Unable to instantiate Airavata Client", 0,  $ex);
-            }
-
-            if( is_object( $client))
-                return $client;
-            else
-                throw new \Exception("Unable to instantiate Airavata Client");
-        });
-
-        //registering alis
-        $this->app->booting(function()
-        {
-            $loader = \Illuminate\Foundation\AliasLoader::getInstance();
-            $loader->alias('Airavata', 'Airavata\Facades\Airavata');
-        });
-	}
-
-	/**
-	 * Get the services provided by the provider.
-	 *
-	 * @return array
-	 */
-	public function provides()
-	{
-		return array('airavata');
-	}
-
+    /** @param string $server prefix of the "-server" and "-port" settings */
+    private function connect($server, $serviceName = null)
+    {
+        $config = config('pga_config.airavata');
+        $host = $config["$server-server"];
+        // Airavata's certificate is self-signed and its server speaks TLS 1.2.
+        $context = stream_context_create(['ssl' => [
+            'verify_peer' => false,
+            'verify_peer_name' => false,
+            'crypto_method' => STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT,
+        ]]);
+        $transport = new TSSLSocket(str_contains($host, '://') ? $host : "tcp://$host", $config["$server-port"], $context);
+        $transport->setRecvTimeout($config['airavata-timeout']);
+        $transport->setSendTimeout($config['airavata-timeout']);
+        try {
+            $transport->open();
+        } catch (\Exception $ex) {
+            throw new \Exception('Unable to connect to ' . ($serviceName ?: 'Airavata'), 0, $ex);
+        }
+        return new AiravataProtocol($transport, $serviceName);
+    }
 }

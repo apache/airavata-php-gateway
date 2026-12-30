@@ -1,26 +1,16 @@
 <?php
 
+use Illuminate\Routing\Controller;
+
 class BaseController extends Controller {
 
-	/**
-	 * Setup the layout used by the controller.
-	 *
-	 * @return void
-	 */
-	protected function setupLayout()
+	/** Puts the theme and portal title from pga_config in the session before every action. */
+	public function callAction($method, $parameters)
 	{
-		//Theme gets set baesd on the one chosen in pga_config. default is basic.
-		$themeName = Config::get('pga_config.portal')['theme'];
-		$portalTitle = Config::get('pga_config.portal')['portal-title'];
-		//$theme = Theme::uses( $themeName);
-		Session::put( "theme", $themeName);
-		Session::put( "portal-title", $portalTitle);
+		Session::put( "theme", Config::get('pga_config.portal')['theme']);
+		Session::put( "portal-title", Config::get('pga_config.portal')['portal-title']);
 
-		
-		if ( ! is_null($this->layout))
-		{
-			$this->layout = View::make($this->layout);
-		}
+		return parent::callAction($method, $parameters);
 	}
 
 }

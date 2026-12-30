@@ -88,6 +88,7 @@
             <div class="modal-dialog">
 
                 <form action="{{URL::to('/')}}/app/module-create" id="create-app-module-form" method="POST">
+                    @csrf
 
                     <div class="modal-content">
                         <div class="modal-header">
@@ -117,6 +118,7 @@
             <div class="modal-dialog">
 
                 <form action="{{URL::to('/')}}/app/module-edit" method="POST">
+                    @csrf
                     <div class="modal-content">
                         <div class="modal-header">
                             <h3 class="text-center">Edit Application Module</h3>
@@ -144,6 +146,7 @@
             <div class="modal-dialog">
 
                 <form action="{{URL::to('/')}}/app/module-delete" method="POST">
+                    @csrf
                     <div class="modal-content">
                         <div class="modal-header">
                             <h3 class="text-center">Delete Confirmation Application Module</h3>

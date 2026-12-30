@@ -104,6 +104,7 @@
             <div class="modal-dialog">
 
                 <form action="{{URL::to('/')}}/cr/delete-cr" method="POST">
+                    @csrf
                     <div class="modal-content">
                         <div class="modal-header">
                             <h3 class="text-center">Delete Compute Resource Confirmation</h3>

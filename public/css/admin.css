@@ -163,18 +163,6 @@ ul.alert-dropdown {
     color: #fff;
 }
 
-/* Flot Chart Containers */
-
-.flot-chart {
-    display: block;
-    height: 400px;
-}
-
-.flot-chart-content {
-    width: 100%;
-    height: 100%;
-}
-
 /* Custom Colored Panels */
 
 .huge {

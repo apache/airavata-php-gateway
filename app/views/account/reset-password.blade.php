@@ -14,12 +14,13 @@
         {{{ Session::get("password-reset-error") }}}
     </div>
     @endif
-    @if ($errors->has())
+    @if ($errors->any())
     @foreach ($errors->all() as $error)
     {{ CommonUtilities::print_error_message($error) }}
     @endforeach
     @endif
     <form role="form" method="POST" action="{{ URL::to('/') }}/reset-password">
+        @csrf
         <div class="form-group form-horizontal">
             <input name="username" type="hidden" value="{{$username}}" class="form-control"/>
             <input name="code" type="hidden" value="{{{$code}}}" class="form-control"/>

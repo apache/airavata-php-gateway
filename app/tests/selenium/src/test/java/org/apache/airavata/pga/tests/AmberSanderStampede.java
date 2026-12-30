@@ -7,7 +7,7 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.support.ui.Select;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 import static org.junit.Assert.*;
 
@@ -34,7 +34,7 @@ public class AmberSanderStampede extends UserLogin {
     baseUrl = ExpFileReadUtils.readProperty("base.url");
     subUrl = ExpFileReadUtils.readProperty("sub.url");
     expName = ExpFileReadUtils.readProperty("experiment.name");
-    driver.manage().timeouts().implicitlyWait(30, TimeUnit.SECONDS);
+    driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
 
   }
 

@@ -8,7 +8,7 @@ use Airavata\Model\AppCatalog\StorageResource\StorageResourceDescription;
 use Airavata\Model\AppCatalog\GatewayProfile\StoragePreference;
 use Airavata\Model\AppCatalog\GatewayProfile\GatewayResourceProfile;
 
-use Airavata\Model\AppCatalog\ComputeResource\GridFTPDataMovement;
+use Airavata\Model\Data\Movement\GridFTPDataMovement;
 use Airavata\Model\AppCatalog\ComputeResource\JobManagerCommand;
 use Airavata\Model\AppCatalog\ComputeResource\JobSubmissionProtocol;
 use Airavata\Model\Data\Movement\LOCALDataMovement;
@@ -292,7 +292,7 @@ class SRUtilities
                     return Cache::get('CR-' . $id);
                 } else {
                     $computeResource = Airavata::getComputeResource(Session::get('authz-token'), $id);
-                    Cache::put('CR-' . $id, $computeResource, Config::get('pga_config.airavata')['app-catalog-cache-duration']);
+                    Cache::put('CR-' . $id, $computeResource, Config::get('pga_config.airavata')['app-catalog-cache-duration'] * 60);
                     return $computeResource;
                 }
             } else {
@@ -355,20 +355,6 @@ class SRUtilities
         }
 
         return $computeResources;
-    }
-
-    /**
-    * Get a list of all Data Storages available 
-    * @param null
-    * @return 
-    **/
-
-    public static function getAllDataStoragePreferences( $gateways){
-        $srpArray = array();
-        foreach( $gateways as $gateway){
-            $srpArray[] = Airavata::getAllGatewayDataStoragePreferences( Session::get('authz-token'), $gateway->gatewayId);
-        }
-        return $srpArray;
     }
 
 }

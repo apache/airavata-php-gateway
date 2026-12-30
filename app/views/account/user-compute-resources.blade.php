@@ -56,6 +56,7 @@ button.add-user-cr {
                 <div class="panel-body">
                     <form class="set-cr-preference" action="{{URL::to('/')}}/account/update-user-crp"
                           method="POST">
+                        @csrf
                         <input type="hidden" name="gatewayId" id="gatewayId"
                                value="{{$userResourceProfile->gatewayID}}">
                         <input type="hidden" name="computeResourceId"
@@ -79,6 +80,7 @@ button.add-user-cr {
 <div class="add-user-compute-resource-block hide">
     <div class="well">
         <form action="{{URL::to('/')}}/account/add-user-crp" method="POST">
+            @csrf
             <input type="hidden" name="gatewayId" id="gatewayId" value="{{$userResourceProfile->gatewayID}}">
 
             <div id="user-cr-select-input-group" class="input-group">
@@ -100,6 +102,7 @@ button.add-user-cr {
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/account/delete-user-crp" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Remove Compute Resource Account Confirmation</h3>
@@ -125,7 +128,7 @@ button.add-user-cr {
 @section('scripts')
 @parent
 {{ HTML::script('js/moment.js')}}
-{{ HTML::script('js/datetimepicker-3.1.3.js')}}
+{{ HTML::script('js/datetimepicker.js')}}
 <script>
 
 $('.add-user-cr').on('click', function(){
@@ -148,19 +151,13 @@ $("#add-user-compute-resource-block-container").on("click", ".remove-user-cr", f
 
 /* making datetimepicker work for reservation start and end date kept in user-compute-resource-preferences blade*/
 $('.datetimepicker1').datetimepicker({
-    pick12HourFormat: false
-    //pickTime: false
+    useCurrent: false,
+    allowInputToggle: true
 });
 $('.datetimepicker2').datetimepicker({
-    pick12HourFormat: false
-    //pickTime: false
+    useCurrent: false,
+    allowInputToggle: true
 });
 
-$(".datetimepicker1 input").focus( function(){
-    $(this).parent().find(".glyphicon-calendar").click();
-});
-$(".datetimepicker2 input").focus( function(){
-    $(this).parent().find(".glyphicon-calendar").click();
-});
 </script>
 @stop

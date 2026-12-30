@@ -43,6 +43,7 @@
                 <div class="tab-pane active" id="tab-desc">
 
                     <form role="form" method="POST" action="{{ URL::to('/') }}/cr/edit">
+                        @csrf
                         <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
                         <input type="hidden" name="cr-edit" value="resDesc"/>
 
@@ -53,7 +54,7 @@
                         </div>
                         <div class="form-group">
                             <label class="control-label">Host Aliases</label>
-                            @if( count( $computeResource->hostAliases) )
+                            @if( count((array) $computeResource->hostAliases) )
                             @foreach( $computeResource->hostAliases as $hostAlias )
                             <input class="form-control" value="{{$hostAlias}}" maxlength="30" name="hostaliases[]"/>
                             @endforeach
@@ -64,7 +65,7 @@
                         </div>
                         <div class="form-group">
                             <label class="control-label">IP Addresses</label>
-                            @if( count( $computeResource->ipAddresses))
+                            @if( count((array) $computeResource->ipAddresses))
                             @foreach( $computeResource->ipAddresses as $ip )
                             <input class="form-control" value="{{ $ip }}" maxlength="30" name="ips[]"/>
                             @endforeach
@@ -133,6 +134,7 @@
                             <div id="collapse-{{$index}}" class="panel-collapse collapse">
                                 <div class="panel-body">
                                     <form role="form" method="POST" action="{{ URL::to('/')}}/cr/edit">
+                                        @csrf
                                         <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
 
                                         <div class="queue">
@@ -159,6 +161,7 @@
                     @endif
                     <div class="queue-block hide">
                         <form role="form" method="POST" action="{{ URL::to('/')}}/cr/edit">
+                            @csrf
                             <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
 
                             <div class="queue">
@@ -191,6 +194,7 @@
                 <div class="tab-pane" id="tab-filesystem">
 
                     <form role="form" method="POST" action="{{URL::to('/')}}/cr/edit">
+                        @csrf
                         <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
                         <input type="hidden" name="cr-edit" value="fileSystems"/>
 
@@ -222,11 +226,15 @@
                         @endif
                     </div>
 
+                    @if( count((array) $computeResource->jobSubmissionInterfaces) > count( $jobSubmissionInterfaces) )
+                    <p class="alert alert-info">Only full administrators can see the job submission interfaces of this resource.</p>
+                    @endif
                     @if( count( $jobSubmissionInterfaces ) > 0)
                     <div class="job-edit-info">
                         @foreach( $jobSubmissionInterfaces as $index => $JSI )
                         <div class="job-protocol-block">
                             <form role="form" method="POST" action="{{ URL::to('/') }}/cr/edit">
+                                @csrf
                                 <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
                                 <input type="hidden" name="cr-edit" value="edit-jsp"/>
                                 <input type="hidden" name="jsiId" value="{{ $JSI->jobSubmissionInterfaceId }}"/>
@@ -350,6 +358,7 @@
 
                     <div class="select-job-protocol hide">
                         <form role="form" method="POST" action="{{ URL::to('/') }}/cr/edit">
+                            @csrf
                             <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
                             <input type="hidden" name="cr-edit" value="jsp"/>
 
@@ -386,11 +395,15 @@
                         @endif
                     </div>
 
+                    @if( count((array) $computeResource->dataMovementInterfaces) > count( $dataMovementInterfaces) )
+                    <p class="alert alert-info">Only full administrators can see the data movement interfaces of this resource.</p>
+                    @endif
                     @if( count( $dataMovementInterfaces ) )
                     <div class="job-edit-info">
                         @foreach( $dataMovementInterfaces as $index => $DMI )
                         <div class="data-movement-block">
                             <form role="form" method="POST" action="{{ URL::to('/') }}/cr/edit">
+                                @csrf
                                 <input type="hidden" name="crId" class="crId" value="{{Input::get('crId') }}"/>
                                 <input type="hidden" name="cr-edit" value="edit-dmi"/>
                                 <input type="hidden" name="dmiId" value="{{ $DMI->dataMovementInterfaceId }}"/>
@@ -487,6 +500,7 @@
                     <div class="select-data-movement hide">
 
                         <form role="form" method="POST" action="{{ URL::to('/') }}/cr/edit">
+                            @csrf
                             <input type="hidden" name="crId" class="crId" value="{{Input::get('crId') }}"/>
                             <input type="hidden" name="cr-edit" value="dmp"/>
                             <h4>
@@ -517,6 +531,7 @@
                 <div class="tab-pane" id="tab-reporting">
 
                     <form role="form" method="POST" action="{{ URL::to('/') }}/cr/edit">
+                        @csrf
                         <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
                         <input type="hidden" name="cr-edit" value="enableReporting"/>
 
@@ -642,6 +657,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form action="{{ URL::to('cr/delete-jsi') }}" method="POST">
+                @csrf
                 <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
                 <input type="hidden" name="jsiId" value="" class="delete-jsi-confirm"/>
 
@@ -666,6 +682,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form action="{{ URL::to('cr/delete-jsi') }}" method="POST">
+                @csrf
                 <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
                 <input type="hidden" name="dmiId" value="" class="delete-dmi-confirm"/>
 
@@ -710,6 +727,7 @@
                 <form></form>
 
                 <form action="{{URL::to('/')}}/cr/edit" method="POST" id="jsi-priority-form">
+                    @csrf
                     <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
                     <input type="hidden" name="cr-edit" value="jsi-priority"/>
                     @foreach( $computeResource->jobSubmissionInterfaces as $index => $JSI )
@@ -763,6 +781,7 @@
             </div>
             <div class="modal-body">
                 <form action="{{URL::to('/')}}/cr/edit" method="POST" id="dmi-priority-form">
+                    @csrf
                     <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
                     <input type="hidden" name="cr-edit" value="dmi-priority"/>
                     @foreach( $computeResource->dataMovementInterfaces as $index => $DMI )
@@ -798,6 +817,7 @@
             <!-- dirty hack to neutralise form problem in code by just adding an empty form tag before the actual form. Needs fix.-->
             <form></form>
             <form action="{{URL::to('/')}}/cr/edit" method="POST"/>
+                @csrf
             <input type="hidden" name="crId" value="{{Input::get('crId') }}"/>
             <input type="hidden" name="cr-edit" value="delete-queue"/>
             <input type="hidden" name="queueName" class="delete-queueName" value=""/>

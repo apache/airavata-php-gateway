@@ -49,7 +49,7 @@ Route::get("confirm-user-registration", "AccountController@confirmAccountCreatio
 Route::post("confirm-user-registration", "AccountController@confirmAccountCreation");
 
 Route::get("setUserTimezone", function () {
-    Session::set("user_timezone", Input::get("timezone"));
+    Session::put("user_timezone", Input::get("timezone"));
 });
 
 Route::get("allocation-request", "AccountController@allocationRequestView");
@@ -136,41 +136,7 @@ Route::get("experiment/shared-users", "ExperimentController@sharedUsers");
 Route::get("experiment/unshared-users", "ExperimentController@unsharedUsers");
 Route::post("experiment/update-sharing", "ExperimentController@updateSharing");
 
-Route::get("download", function(){
-    if(Input::has("path") && (0 == strpos(Input::get("path"), Session::get('username'))
-            || 0 == strpos(Input::get("path"), "/" . Session::get('username')))){
-        $path = Input::get("path");
-
-        if (strpos($path, '/../') !== false || strpos($path, '/..') !== false || strpos($path, '../') !== false)
-            return null;
-
-        if(0 === strpos($path, '/')){
-            $path = substr($path, 1);
-        }
-        $downloadLink = Config::get('pga_config.airavata')['experiment-data-absolute-path'] . '/' . $path;
-        return Response::download( $downloadLink);
-    }else if(Input::has("id") && (0 == strpos(Input::get("id"), "airavata-dp"))){
-        $id = Input::get("id");
-
-        $dataRoot = Config::get("pga_config.airavata")["experiment-data-absolute-path"];
-        if(!((($temp = strlen($dataRoot) - strlen("/")) >= 0 && strpos($dataRoot, "/", $temp) !== false)))
-            $dataRoot = $dataRoot . "/";
-
-        $dataProductModel = Airavata::getDataProduct(Session::get('authz-token'), $id);
-        $currentOutputPath = "";
-        foreach ($dataProductModel->replicaLocations as $rp) {
-            if($rp->replicaLocationCategory == Airavata\Model\Data\Replica\ReplicaLocationCategory::GATEWAY_DATA_STORE){
-                $currentOutputPath = $rp->filePath;
-                break;
-            }
-        }
-
-        //TODO check permission
-        $path = str_replace($dataRoot, "", parse_url($currentOutputPath, PHP_URL_PATH));
-        $downloadLink = parse_url(URL::to('/') . Config::get('pga_config.airavata')['experiment-data-absolute-path'] . '/' . $path, PHP_URL_PATH);
-        return Response::download( $downloadLink);
-    }
-});
+Route::get("download", "FilemanagerController@download");
 
 Route::get("files/browse", "FilemanagerController@browse");
 
@@ -182,8 +148,6 @@ Route::get("files/get","FilemanagerController@get");
 Route::get("group/create", "GroupController@createView");
 
 Route::post("group/create", "GroupController@createSubmit");
-
-Route::get("group/view", "GroupController@viewView");
 
 Route::post("group/edit", "GroupController@editSubmit");
 
@@ -303,7 +267,7 @@ Route::get("datacat/summary", "DataCatController@summary");
 
 //Management Dashboard
 //Added to reroute the admin page to the new django portal
-if(  Config::get('pga_config.portal')['super-admin-portal'] == false and  Config::get('pga_config.portal')['reroute-to-django'] == true){
+if(  Config::get('pga_config.portal.super-admin-portal') == false and  Config::get('pga_config.portal.reroute-to-django') == true){
   Route::get("admin/dashboard", "AdminController@reRoute");
 }
 else{
@@ -367,9 +331,9 @@ Route::post("admin/create-pwd-token", "AdminController@createPWD");
 Route::post("admin/remove-pwd-token", "AdminController@removePWD");
 
 //GatewayProviders
-Route::get("provider/request-gateway", "AdminController@checkRequest");
-Route::get("provider/add-gateway", "AdminController@requestGateway");
-Route::get("provider/update-details", "GatewayRequestUpdateController@updateDetails");
+Route::post("provider/request-gateway", "AdminController@checkRequest");
+Route::post("provider/add-gateway", "AdminController@requestGateway");
+Route::post("provider/update-details", "GatewayRequestUpdateController@updateDetails");
 //notices
 Route::get("admin/dashboard/notices", "AdminController@noticesView");
 
@@ -384,13 +348,16 @@ Route::post("notice-seen-ack", "AccountController@noticeSeenAck");
 //Super Admin Specific calls
 
 Route::get("admin/add-gateway", "AdminController@createGateway");
-Route::get("admin/add-new-gateway", "AdminController@addGateway");
+Route::post("admin/add-new-gateway", "AdminController@addGateway");
 
-Route::get("admin/update-gateway-request", "AdminController@updateGateway");
+Route::post("admin/update-gateway-request", "AdminController@updateGateway");
 
 /*
 * Theme Pages Routes
 */
+// The default theme links here, but has no content for it
+Route::redirect("pages/documentation", "/");
+
 Route::get( "pages/{theme_view}", function( $theme_view){
 
 	//In some cases, theme doesn't get loaded in session, so doing that here
@@ -406,23 +373,7 @@ Route::get("airavata/down", function () {
     return View::make("server-down");
 });
 
-/*
- * Test Routes.
-*/
-
-Route::get("testjob", function () {
-    return Markdown::render( View::make('edit-mode'));
-});
-
-/*handling errors on production */
-App::missing(function($exception)
-{
-    return Response::view('error', array(), 404);
-});
-
-/*
- * Following base Routes need to be at the bottom.
-*/
-Route::controller("home", "HomeController");
-
-Route::controller("/", "HomeController");
+Route::get("home", "HomeController@getIndex");
+Route::get("home/index", "HomeController@getIndex");
+Route::get("index", "HomeController@getIndex");
+Route::get("/", "HomeController@getIndex");

@@ -225,9 +225,9 @@ $(document).ready( function(){
               jsiId : jsiId 
             }
     })
-    .complete(function( data ) {
+    .always(function( data ) {
       $("#confirm-delete-jsi").modal("hide");
-      if( data.responseText == 1)
+      if( data == 1)
       {
         $(".job-protocol-block").each( function(i, elem){
           var toBeRemovedChild = $(elem).find(".delete-jsi");
@@ -257,9 +257,9 @@ $(document).ready( function(){
               dmiId : dmiId 
             }
     })
-    .complete(function( data ) {
+    .always(function( data ) {
       $("#confirm-delete-dmi").modal("hide");
-      if( data.responseText == 1)
+      if( data == 1)
       {
         $(".data-movement-block").each( function(i, elem){
           var toBeRemovedChild = $(elem).find(".delete-dmi");

@@ -11,6 +11,7 @@
         <h3>Create a Gateway</h3>
 
         <form role="form" method="POST" action="{{ URL::to('/') }}/gp/create">
+            @csrf
             <div class="form-group required">
                 <label class="control-label">Enter Name</label>
                 <input class="form-control hostName" maxlength="100" name="gatewayName" required="required"

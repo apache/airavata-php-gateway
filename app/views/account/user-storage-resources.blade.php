@@ -33,9 +33,16 @@ button.add-user-sr {
         </div>
     {{ Session::forget("message") }}
     @endif
+    @if( $unselectedSRs)
     <button class="btn btn-default add-user-sr">
         <span class="glyphicon glyphicon-plus"></span> Add a Storage Resource Account
     </button>
+    @elseif( !$userResourceProfile->userStoragePreferences)
+    <div class="well text-center">
+        <h3>No storage resources are available to you</h3>
+        <p>An administrator has to make one available before you can add your account on it.</p>
+    </div>
+    @endif
     <div id="add-user-storage-resource-block-container">
     </div>
     <div class="panel-group" id="accordion">
@@ -55,6 +62,7 @@ button.add-user-sr {
                 <div class="panel-body">
                     <form class="set-sr-preference" action="{{URL::to('/')}}/account/update-user-srp"
                           method="POST">
+                        @csrf
                         <input type="hidden" name="gatewayId" id="gatewayId"
                                value="{{$userResourceProfile->gatewayID}}">
                         <input type="hidden" name="storageResourceId"
@@ -78,6 +86,7 @@ button.add-user-sr {
 <div class="add-user-storage-resource-block hide">
     <div class="well">
         <form action="{{URL::to('/')}}/account/add-user-srp" method="POST">
+            @csrf
             <input type="hidden" name="gatewayId" id="gatewayId" value="{{$userResourceProfile->gatewayID}}">
 
             <div id="user-sr-select-input-group" class="input-group">
@@ -99,6 +108,7 @@ button.add-user-sr {
     <div class="modal-dialog">
 
         <form action="{{URL::to('/')}}/account/delete-user-srp" method="POST">
+            @csrf
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 class="text-center">Remove Storage Resource Account Confirmation</h3>

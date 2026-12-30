@@ -26,6 +26,7 @@
         <h1>Edit Experiment</h1>
 
         <form action="{{URL::to('/')}}/experiment/edit" method="POST" role="form" enctype="multipart/form-data">
+            @csrf
             <input type="hidden" name="expId" value="{{{ Input::get('expId') }}}"/>
 
             @include('partials/experiment-inputs', array( "expInputs", $expInputs))
@@ -55,7 +56,7 @@
 @section('scripts')
 @parent
 <script>
-    $('.file-input').bind('change', function () {
+    $('.file-input').on('change', function () {
 
         var allowedFileSize = $("#allowedFileSize").val();
         var tooLargeFilenames = util.validateMaxUploadFileSize(this.files, allowedFileSize);

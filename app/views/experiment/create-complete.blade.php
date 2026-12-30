@@ -11,6 +11,7 @@
     <h1>Create a new experiment</h1>
 
     <form action="{{URL::to('/')}}/experiment/create" method="POST" role="form" enctype="multipart/form-data">
+        @csrf
 
         <input type="hidden" name="experiment-name" value="{{{$expInputs['experimentName']}}}">
         <input type="hidden" name="experiment-description" value="{{{$expInputs['experimentDescription']}}}">
@@ -61,7 +62,7 @@
         return false;
     }
 
-    $('.file-input').bind('change', function () {
+    $('.file-input').on('change', function () {
 
         var allowedFileSize = $("#allowedFileSize").val();
         var tooLargeFilenames = util.validateMaxUploadFileSize(this.files, allowedFileSize);
@@ -117,7 +118,7 @@
     $( document ).ready(function() {
         var $cr = $("#compute-resource");
         var crId = $cr.val();
-        if ($cr.children("option").size() === 1 && crId !== "") {
+        if ($cr.children("option").length === 1 && crId !== "") {
             $(".loading-img ").removeClass("hide");
             $.ajax({
                 url: '../experiment/getQueueView',

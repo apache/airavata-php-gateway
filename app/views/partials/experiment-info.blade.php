@@ -15,6 +15,9 @@
         {{Session::forget("permissionDenied") }}
     </div>
     @else
+    @if( Session::has("error"))
+    <div class="alert alert-danger">{{{ Session::get("error") }}}</div>
+    @endif
     @if( Session::has("cloning-error"))
     <div class="alert alert-danger alert-dismissible" role="alert">
         <button type="button" class="close" data-dismiss="alert"><span aria-hidden="true">&times;</span><span
@@ -180,11 +183,11 @@
         </tr>
         <tr>
             <td><strong>Inputs</strong></td>
-            <td>{{ ExperimentUtilities::list_input_files($experiment->experimentInputs) }}</td>
+            <td>{{ ExperimentUtilities::list_input_files($experiment->experimentInputs, $experiment->experimentId) }}</td>
         </tr>
         <tr>
             <td><strong>Outputs</strong></td>
-            <td>{{ ExperimentUtilities::list_output_files($experiment->experimentOutputs, ExperimentUtilities::latestStatus($experiment->experimentStatus)->state, false) }}</td>
+            <td>{{ ExperimentUtilities::list_output_files($experiment->experimentOutputs, ExperimentUtilities::latestStatus($experiment->experimentStatus)->state, $experiment->experimentId) }}</td>
         </tr>
         <tr>
             <td><strong>Storage Directory</strong></td>
@@ -195,7 +198,7 @@
                     $expDataDir = $experiment->userConfigurationData->experimentDataDir;
                 }
             ?>
-            <td><a href="{{URL::to('/')}}/files/browse?path={{$expDataDir}}" target="_blank">Open</a></td>
+            <td><a href="{{URL::to('/')}}/files/browse?path={{urlencode($expDataDir)}}&expId={{urlencode($experiment->experimentId)}}" target="_blank">Open</a></td>
         </tr>
         <!-- an experiment is editable only when it has not failed. otherwise, show errors. -->
 {{--        @if( $expVal["editable"] == false)--}}
@@ -224,6 +227,7 @@
     @if( !isset( $dashboard))
 
     <form id="experiment-form" action="{{URL::to('/') }}/experiment/summary" method="post" role="form">
+        @csrf
 
         <div class="form-group">
         @if(Config::get('pga_config.airavata')["data-sharing-enabled"] && isset($updateSharingViaAjax))
@@ -288,6 +292,7 @@
                 </div>
                 <div class="modal-body">
                     <form class="form-inline" action="{{ URL::to('/') }}/experiment/clone" method="post">
+                        @csrf
                         <input type="hidden" name="expId" value="{{{ Input::get('expId') }}}"/>
                         <div class="form-group">
                             <label for="projectId">Project</label>
@@ -340,7 +345,7 @@
                         <li>
                             <span class="alert"><i class="icon-time"></i>
                                 <p>Inputs<br/>
-                                {{ ExperimentUtilities::list_process_input_files( $process->processInputs) }}</p>
+                                {{ ExperimentUtilities::list_process_input_files( $process->processInputs, $experiment->experimentId) }}</p>
                             </span>
                         </li>
                         <li>
@@ -359,8 +364,8 @@
                                         <dt>Task Error Id : </dt><dd>{{ $task->taskErrors[0]->errorId }}</dd>
                                         <dt>Task Error Msg : </dt><dd>{{ $task->taskErrors[0]->userFriendlyMessage }} <a tabindex="0" class="popover-taskinfo btn btn-sm btn-default" role="button" data-toggle="popover" data-html="true" title="Detailed Task Information" data-content="{{ str_replace( ',', '<br/><br/>', $task->taskError->actualErrorMessage ) }}">More Info</a></dd>
                                     @endif
-                                    @if( count( $task->jobs) > 0 )
-                                        <dt>Jobs : </dt><dd>{{ count( $task->jobs)}}</dd>
+                                    @if( count((array) $task->jobs) > 0 )
+                                        <dt>Jobs : </dt><dd>{{ count((array) $task->jobs)}}</dd>
                                     @endif
                                     @foreach( $task->jobs as $jobIndex => $job)
                                         <dl class="well dl-horizontal">
@@ -376,7 +381,7 @@
                         <li>
                             <span class="alert"><i class="icon-time"></i>
                                 <p>Outputs<hr/>
-                                {{ ExperimentUtilities::list_process_output_files( $process->processOutputs, ExperimentUtilities::latestStatus($process->processStatuses)->state) }}</p>
+                                {{ ExperimentUtilities::list_process_output_files( $process->processOutputs, ExperimentUtilities::latestStatus($process->processStatuses)->state, $experiment->experimentId) }}</p>
                             </span>
                         </li>
                     </ul>
@@ -416,18 +421,12 @@
         var projectOwner = {{ $projectOwner }};
         $('#update-sharing').data({url: "{{URL::to('/')}}/experiment/unshared-users", resourceId: {{json_encode(Input::get('expId'))}} });
         @if($updateSharingViaAjax)
-        $('#share-box-button').data({ajaxUpdateUrl: "{{URL::to('/')}}/experiment/update-sharing?expId={{urlencode(Input::get('expId'))}}", resourceId: {{json_encode(Input::get('expId'))}} });
+        $('#share-box-button').data({ajaxUpdateUrl: "{{URL::to('/')}}/experiment/update-sharing?expId={{urlencode((string) Input::get('expId'))}}", resourceId: {{json_encode(Input::get('expId'))}} });
         @endif
     </script>
     {{ HTML::script('js/sharing/sharing_utils.js') }}
     {{ HTML::script('js/sharing/share.js') }}
 @endif
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.2.1/Chart.bundle.min.js"></script>
-{{ HTML::script('js/simstream.js') }}
-<script>
-    checkAuth("http://localhost:8888/auth", "ws://localhost:8888/experiment/openmm");
-</script>
 
 <script>
 
@@ -438,7 +437,7 @@
 
         // If experiment can be cloned into more than one project, give the user
         // the chance to pick which one, otherwise just submit the cloning form
-        var projectCount = $('#clone-experiment-modal select[name=projectId] option').size();
+        var projectCount = $('#clone-experiment-modal select[name=projectId] option').length;
         if (projectCount > 1) {
             $("#clone-experiment-modal").modal("show");
         } else {

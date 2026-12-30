@@ -1,10 +1,20 @@
 <?php
 
+use PHPMailer\PHPMailer\PHPMailer;
+
 class AdminController extends BaseController {
 
 	public function __construct()
 	{
-		$this->beforeFilter('verifyadmin');
+		$ownGatewayActions = ['updateGateway', 'checkRequest'];
+		$this->middleware('verifyadmin:gateway-provider')->only('dashboard');
+		$this->middleware('verifyadmin')->except(['dashboard', ...$ownGatewayActions]);
+		$this->middleware('verifyeditadmin:gateway-provider')->only($ownGatewayActions);
+		$this->middleware('verifyeditadmin')->except([
+		    'reRoute', 'dashboard', 'usersView', 'getUserCountInRole', 'searchUsersView', 'gatewayView', 'rolesView', 'experimentsView',
+		    'resourcesView', 'getRoles', 'credentialStoreView', 'experimentStatistics', 'getExperimentsOfTimeRange', 'noticesView',
+		    ...$ownGatewayActions,
+		]);
 		Session::put("nav-active", "user-console");
 	}
 
@@ -28,7 +38,6 @@ class AdminController extends BaseController {
         //check for gateway provider users
         if( in_array( "gateway-provider", $userRoles) ) {
             $gatewayOfUser = "";
-            Session::put("super-admin", true);
             $gatewaysInfo = AdminUtilities::get_gateways_for_requester( $username );
             Log::info("Gateways: ", $gatewaysInfo);
             Log::info("Username: ", [Session::get("username")]);
@@ -38,7 +47,6 @@ class AdminController extends BaseController {
 
             foreach ($gatewaysInfo as $index => $gateway) {
                 $gatewayOfUser = $gateway->gatewayId;
-                Session::forget("super-admin");
                 Session::put("new-gateway-provider", true);
                 Session::put("existing-gateway-provider", true);
 
@@ -80,7 +88,7 @@ class AdminController extends BaseController {
 		{
 			Session::flash("warning-message", "Please note: the following list "
 			. "may not be complete. Only the most recent 100 users have been "
-			. "searched for role " . htmlspecialchars(Input::get("role")) . ".");
+			. "searched for role " . htmlspecialchars((string) Input::get("role")) . ".");
 			$users = IamAdminServicesUtilities::getUsersWithRole(Input::get("role"));
 		}
 		else
@@ -144,7 +152,6 @@ class AdminController extends BaseController {
 			$unselectedSRs[] = $sr;
 		}
 
-		//$dsData = CRUtilities::getAllDataStoragePreferences( $gateways);
 		$gatewayData = array( 
 								"gateways" => $gateways, 
 								"computeResources" => $gatewaysInfo["allCRs"],
@@ -179,9 +186,9 @@ class AdminController extends BaseController {
 	public function updateGateway(){
 
         $rules = array(
-            "password" => "min:6|max:48|regex:/^.*(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@!$#*&]).*$/",
-            "confirm_password" => "same:password",
-            "email" => "email",
+            "password" => "nullable|min:6|max:48|regex:/^.*(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@!$#*&]).*$/",
+            "confirm_password" => "nullable|same:password",
+            "email" => "nullable|email:filter",
         );
         $messages = array(
             'password.regex' => 'Password needs to contain at least (a) One lower case letter (b) One Upper case letter and (c) One number (d) One of the following special characters - !@#$&*',
@@ -196,13 +203,18 @@ class AdminController extends BaseController {
             if(Request::ajax()){
                 return json_encode(array("errors" => true, "validationMessages" => $validator->messages()));
             } else {
-                Session::put("message", "An error has occurred while updating the Gateway: " + $validator->messages());
+                Session::put("message", "An error has occurred while updating the Gateway: " . $validator->messages());
                 return Redirect::back();
             }
         }
 
 	    $gateway = TenantProfileService::getGateway( Session::get('authz-token'), Input::get("internal_gateway_id"));
-		$returnVal = AdminUtilities::update_gateway( Input::get("internal_gateway_id"), Input::except("oauthClientId","oauthClientSecret"));
+		// A gateway provider only cancels a request; everything else is for administrators.
+		$changes = Session::has("admin") ? Input::except("oauthClientId","oauthClientSecret") : Input::only("cancelRequest");
+		if( !$changes || !AdminUtilities::user_can_change_gateway( $gateway)){
+			return Redirect::to("home")->with("admin-alert", true);
+		}
+		$returnVal = AdminUtilities::update_gateway( Input::get("internal_gateway_id"), $changes);
 		if( Request::ajax()){
 			if( $returnVal == 1) {
                 $email = Config::get('pga_config.portal')['admin-emails'];
@@ -472,7 +484,7 @@ class AdminController extends BaseController {
 		$rules = array(
             "password" => "required|min:6|max:48|regex:/^.*(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@!$#*&]).*$/",
             "confirm_password" => "required|same:password",
-            "email" => "required|email",
+            "email" => "required|email:filter",
         );
 
         $messages = array(
@@ -512,7 +524,7 @@ class AdminController extends BaseController {
 	    $inputs = Input::all();
 
         $rules = array(
-            "email" => "required|email",
+            "email" => "required|email:filter",
         );
 
         $messages = array(
@@ -556,7 +568,7 @@ class AdminController extends BaseController {
             "username" => "required",
             "password" => "required|min:6|max:48|regex:/^.*(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@!$#*&]).*$/",
             "confirm_password" => "required|same:password",
-            "email" => "required|email",
+            "email" => "required|email:filter",
         );
 
         $messages = array(

@@ -4,7 +4,8 @@ class ApplicationController extends BaseController {
 
 	public function __construct()
 	{
-		$this->beforeFilter('verifyadmin');
+		$this->middleware('verifyadmin');
+		$this->middleware('verifyeditadmin')->except(['showAppModuleView', 'showAppInterfaceView', 'showAppDeploymentView']);
 		Session::put("nav-active", "app-catalog");
 	}
 
@@ -18,7 +19,6 @@ class ApplicationController extends BaseController {
 
 	public function modifyAppModuleSubmit()
 	{
-        $this->beforeFilter('verifyeditadmin');
 		$update = false;
 		if( Input::has("appModuleId") )
 			$update = true;
@@ -40,7 +40,6 @@ class ApplicationController extends BaseController {
 	public function deleteAppModule()
 	{
         
-        $this->beforeFilter('verifyeditadmin');
         $data = AppUtilities::getAppInterfaceData();
         $connections = AppUtilities::checkAppModuleConnections( Input::get("appModuleId"));
         if( count( $connections["appInterfaces"]) > 0 || count( $connections["appDeployments"]) > 0)
@@ -76,7 +75,6 @@ class ApplicationController extends BaseController {
 
 	public function createAppInterfaceSubmit()
 	{
-        $this->beforeFilter('verifyeditadmin');
 		$appInterfaceValues = Input::all();
 		//var_dump( $appInterfaceValues); exit;
 		AppUtilities::create_or_update_appInterface( $appInterfaceValues);
@@ -86,7 +84,6 @@ class ApplicationController extends BaseController {
 
 	public function cloneAppInterfaceSubmit()
 	{
-        $this->beforeFilter('verifyeditadmin');
 		$appInterfaceValues = Input::all();
 
 		AppUtilities::clone_appInterface( $appInterfaceValues);
@@ -96,7 +93,6 @@ class ApplicationController extends BaseController {
 
 	public function editAppInterfaceSubmit()
 	{
-        $this->beforeFilter('verifyeditadmin');
 		if( Input::has("app-interface-id"))
 		{
 			$update = true;
@@ -115,7 +111,6 @@ class ApplicationController extends BaseController {
 
 	public function deleteAppInterface()
 	{
-        $this->beforeFilter('verifyeditadmin');
 		if( AppUtilities::deleteAppInterface( Input::get("appInterfaceId") ) )
 			$message = "Interface has been deleted successfully!";
 		else
@@ -135,7 +130,6 @@ class ApplicationController extends BaseController {
 
 	public function createAppDeploymentSubmit()
 	{
-        $this->beforeFilter('verifyeditadmin');
 		$appDeploymentValues = Input::all();
 		AppUtilities::create_or_update_appDeployment( $appDeploymentValues );
 		return Redirect::to("app/deployment")->with("message", "App Deployment was created successfully!");
@@ -143,7 +137,6 @@ class ApplicationController extends BaseController {
 
 	public function editAppDeploymentSubmit()
 	{
-        $this->beforeFilter('verifyeditadmin');
 		if( Input::has("app-deployment-id"))
 		{
 			$update = true;
@@ -160,7 +153,6 @@ class ApplicationController extends BaseController {
 
 	public function deleteAppDeployment()
 	{
-        $this->beforeFilter('verifyeditadmin');
 		if( AppUtilities::deleteAppDeployment( Input::get("appDeploymentId") ) )
 			$message = "Deployment has been deleted successfully!";
 		else

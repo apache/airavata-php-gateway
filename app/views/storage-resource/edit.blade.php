@@ -44,6 +44,7 @@
     <div class="tab-pane active" id="tab-desc">
 
         <form role="form" method="POST" action="{{ URL::to('/') }}/sr/edit">
+            @csrf
             <input type="hidden" name="srId" value="{{Input::get('srId') }}"/>
             <input type="hidden" name="sr-edit" value="resDesc"/>
 
@@ -83,6 +84,7 @@
             @foreach( $dataMovementInterfaces as $index => $DMI )
             <div class="data-movement-block">
                 <form role="form" method="POST" action="{{ URL::to('/') }}/sr/edit">
+                    @csrf
                     <input type="hidden" name="srId" class="srId" value="{{Input::get('srId') }}"/>
                     <input type="hidden" name="sr-edit" value="edit-dmi"/>
                     <input type="hidden" name="dmiId" value="{{ $DMI->dataMovementInterfaceId }}"/>
@@ -178,6 +180,7 @@
         <div class="select-data-movement hide">
 
             <form role="form" method="POST" action="{{ URL::to('/') }}/sr/edit">
+                @csrf
                 <input type="hidden" name="srId" class="srId" value="{{Input::get('srId') }}"/>
                 <input type="hidden" name="sr-edit" value="dmp"/>
                 <h4>
@@ -311,6 +314,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form action="{{ URL::to('sr/delete-jsi') }}" method="POST">
+                @csrf
                 <input type="hidden" name="srId" value="{{Input::get('srId') }}"/>
                 <input type="hidden" name="dmiId" value="" class="delete-dmi-confirm"/>
 
@@ -352,6 +356,7 @@
             </div>
             <div class="modal-body">
                 <form action="{{URL::to('/')}}/sr/edit" method="POST" id="dmi-priority-form">
+                    @csrf
                     <input type="hidden" name="srId" value="{{Input::get('srId') }}"/>
                     <input type="hidden" name="sr-edit" value="dmi-priority"/>
                     @foreach( $storageResource->dataMovementInterfaces as $index => $DMI )

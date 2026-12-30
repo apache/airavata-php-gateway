@@ -11,6 +11,7 @@
     <h1>Create a new group</h1>
 
     <form action="{{URL::to('/')}}/group/create" method="POST" role="form" enctype="multipart/form-data">
+        @csrf
 
         <?php
 

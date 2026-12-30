@@ -26,7 +26,7 @@
         </a>
     </div>
 
-    @if( !Session::has("gateway-provider"))
+    @if( !CommonUtilities::isOnlyGatewayProvider())
     <div class="row well user-settings">
 
         <h3>Manage Personal Computing and Storage Resources</h3>

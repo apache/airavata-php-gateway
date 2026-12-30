@@ -1,6 +1,6 @@
 package org.apache.airavata.pga.tests;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 import org.apache.airavata.pga.tests.utils.ExpFileReadUtils;
 import org.junit.*;
@@ -19,7 +19,7 @@ public class CreateUserLogin {
   public void setUp() throws Exception {
     driver = new FirefoxDriver();
     baseUrl = ExpFileReadUtils.readProperty("base.url");
-    driver.manage().timeouts().implicitlyWait(30, TimeUnit.SECONDS);
+    driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
   }
 
   @Test

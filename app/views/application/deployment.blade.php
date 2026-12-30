@@ -122,6 +122,7 @@
              aria-hidden="true" data-backdrop="static">
             <div class="modal-dialog">
                 <form action="{{URL::to('/')}}/app/deployment-edit" method="POST">
+                    @csrf
                     <div class="modal-content">
                         <div class="modal-header">
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
@@ -146,6 +147,7 @@
         <div class="modal fade" id="create-app-deployment-block" tabindex="-1" role="dialog" aria-labelledby="add-modal" aria-hidden="true"  data-backdrop="static">
             <div class="modal-dialog">
                 <form action="{{URL::to('/')}}/app/deployment-create" method="POST">
+                    @csrf
                     <div class="modal-content">
                         <div class="modal-header">
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
@@ -176,6 +178,7 @@
             <div class="modal-dialog">
 
                 <form action="{{URL::to('/')}}/app/deployment-delete" method="POST">
+                    @csrf
                     <div class="modal-content">
                         <div class="modal-header">
                             <h3 class="text-center">Delete Confirmation Application Deployment</h3>

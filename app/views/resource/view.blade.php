@@ -56,7 +56,7 @@
             <input readonly class="form-control hostName" value="{{ $computeResource->hostName }}"/>
         </div>
         <div class="form-group">
-            @if( count( $computeResource->hostAliases) )
+            @if( count((array) $computeResource->hostAliases) )
             <label>Host Aliases</label>
             @foreach( $computeResource->hostAliases as $hostAlias )
             <input readonly class="form-control" value="{{$hostAlias}}" maxlength="30" name="hostaliases[]"/>
@@ -64,7 +64,7 @@
             @endif
         </div>
         <div class="form-group">
-            @if( count( $computeResource->ipAddresses))
+            @if( count((array) $computeResource->ipAddresses))
             <label class="control-label">IP Addresses</label>
             @foreach( $computeResource->ipAddresses as $ip )
             <input readonly class="form-control" value="{{ $ip }}" maxlength="30" name="ips[]"/>
@@ -161,6 +161,9 @@
 
 <div class="tab-pane" id="tab-jobSubmission">
     <br/><br/><br/><br/>
+    @if( count((array) $computeResource->jobSubmissionInterfaces) > count( $jobSubmissionInterfaces) )
+    <p class="alert alert-info">Only full administrators can see the job submission interfaces of this resource.</p>
+    @endif
     @if( count( $jobSubmissionInterfaces ) )
     <div class="job-edit-info">
         @foreach( $jobSubmissionInterfaces as $index => $JSI )
@@ -315,6 +318,9 @@
 </div>
 
 <div class="tab-pane" id="tab-dataMovement">
+    @if( count((array) $computeResource->dataMovementInterfaces) > count( $dataMovementInterfaces) )
+    <p class="alert alert-info">Only full administrators can see the data movement interfaces of this resource.</p>
+    @endif
     @if( count( $dataMovementInterfaces ) )
     <div class="job-edit-info">
         <br/><br/><br/>

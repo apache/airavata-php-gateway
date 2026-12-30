@@ -296,6 +296,14 @@ class AppUtilities
         return $connections;
     }
 
+    private static function print_no_applications_message()
+    {
+        CommonUtilities::print_warning_message('<p>This gateway has no applications yet, so you cannot create an experiment. ' .
+            (Session::has('admin')
+                ? 'Click <a href="' . URL::to('/') . '/app/module">here</a> to create an application.</p>'
+                : 'An administrator has to add one first.</p>'));
+    }
+
     /**
      * Get all available applications
      * @return null
@@ -315,8 +323,7 @@ class AppUtilities
             Please try again later or submit a bug report using the link in the Help menu.</p>' .
                 '<p>Airavata Client Exception: ' . $ace->getMessage() . '</p>');
         } catch (AiravataSystemException $ase) {
-            CommonUtilities::print_warning_message('<p>You must create an application module, interface and deployment space before you can create an experiment.
-                Click <a href="' . URL::to('/') . '/app/module">here</a> to create an application.</p>');
+            self::print_no_applications_message();
             /*
             CommonUtilities::print_error_message('<p>There was a problem getting all applications.
                 Please try again later or submit a bug report using the link in the Help menu.</p>' .
@@ -325,8 +332,7 @@ class AppUtilities
         }
 
         if (count($applications) == 0)
-            CommonUtilities::print_warning_message('<p>You must create an application module, interface and deployment space before you can create an experiment.
-                Click <a href="' . URL::to('/') . '/app/module">here</a> to create an application.</p>');
+            self::print_no_applications_message();
 
 
         return $applications;
@@ -347,7 +353,7 @@ class AppUtilities
                     return Cache::get('APP-' . $id);
                 } else {
                     $applicationInterface = Airavata::getApplicationInterface(Session::get('authz-token'), $id);
-                    Cache::put('APP-' . $id, $applicationInterface, Config::get('pga_config.airavata')['app-catalog-cache-duration']);
+                    Cache::put('APP-' . $id, $applicationInterface, Config::get('pga_config.airavata')['app-catalog-cache-duration'] * 60);
                     return $applicationInterface;
                 }
             } else {

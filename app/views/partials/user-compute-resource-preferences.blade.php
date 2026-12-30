@@ -92,13 +92,13 @@
 <?php
 //to add or remove time according to local hours.
 $reservationStartTime = "";
-if( isset( $preferences) && trim($preferences->reservationStartTime) != '') {
+if( isset( $preferences) && trim((string) $preferences->reservationStartTime) != '') {
     $reservationStartTimeLocal = CommonUtilities::convertUTCToLocal($preferences->reservationStartTime/1000);
     $reservationStartTime = date('m/d/Y h:i:s A', $reservationStartTimeLocal);
 }
 
 $reservationEndTime = "";
-if( isset( $preferences) && $preferences->reservationEndTime != '') {
+if( !empty($preferences->reservationEndTime)) {
     $reservationEndTimeLocal = CommonUtilities::convertUTCToLocal($preferences->reservationEndTime/1000);
     $reservationEndTime = date('m/d/Y h:i:s A', $reservationEndTimeLocal);
 }

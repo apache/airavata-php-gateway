@@ -268,6 +268,7 @@ class SSHCredential {
 
 }
 
+#[\AllowDynamicProperties]
 class CredentialSummary {
   static $_TSPEC;
 

@@ -34,13 +34,14 @@
             <div class="row gateway-update-form">
                 <div class="col-md-offset-2 col-md-8">
 
-                    @if ($errors->has())
+                    @if ($errors->any())
                         @foreach ($errors->all() as $error)
                             {{ CommonUtilities::print_error_message($error) }}
                         @endforeach
                     @endif
 
-                    <form id="add-tenant-form" action="{{ URL::to('/') }}/provider/update-details?updateRequest=true">
+                    <form id="add-tenant-form" action="{{ URL::to('/') }}/provider/update-details?updateRequest=true" method="POST">
+                        @csrf
                         <div class="col-md-12 text-center" style="margin-top:20px;">
                             <h3>Update your Gateway details now!</h3>
                         </div>

@@ -123,6 +123,15 @@ class CRUtilities
     }
 
 
+    /**
+     * Airavata replaces these three with its defaults only when they are absent, not when they are blank.
+     */
+    private static function jobManagerCommands($commands)
+    {
+        $withDefault = [JobManagerCommand::SHOW_CLUSTER_INFO, JobManagerCommand::SHOW_NO_OF_RUNNING_JOBS, JobManagerCommand::SHOW_NO_OF_PENDING_JOBS];
+        return array_filter($commands, fn ($command, $type) => trim((string) $command) !== '' || !in_array($type, $withDefault), ARRAY_FILTER_USE_BOTH);
+    }
+
     /*
      * Creating Job Submission Interface.
     */
@@ -149,7 +158,7 @@ class CRUtilities
                 "resourceJobManagerType" => $inputs["resourceJobManagerType"],
                 "pushMonitoringEndpoint" => $inputs["pushMonitoringEndpoint"],
                 "jobManagerBinPath" => $inputs["jobManagerBinPath"],
-                "jobManagerCommands" => $inputs["jobManagerCommands"],
+                "jobManagerCommands" => self::jobManagerCommands($inputs["jobManagerCommands"]),
                 "parallelismPrefix" => $inputs["parallelismPrefix"]
             ));
 
@@ -177,7 +186,7 @@ class CRUtilities
                 "resourceJobManagerType" => $inputs["resourceJobManagerType"],
                 "pushMonitoringEndpoint" => $inputs["pushMonitoringEndpoint"],
                 "jobManagerBinPath" => $inputs["jobManagerBinPath"],
-                "jobManagerCommands" => $inputs["jobManagerCommands"],
+                "jobManagerCommands" => self::jobManagerCommands($inputs["jobManagerCommands"]),
                 "parallelismPrefix" => $inputs["parallelismPrefix"]
             ));
             $sshJobSubmission = new SSHJobSubmission(array
@@ -217,7 +226,7 @@ class CRUtilities
                 "resourceJobManagerType" => $inputs["resourceJobManagerType"],
                 "pushMonitoringEndpoint" => $inputs["pushMonitoringEndpoint"],
                 "jobManagerBinPath" => $inputs["jobManagerBinPath"],
-                "jobManagerCommands" => $inputs["jobManagerCommands"],
+                "jobManagerCommands" => self::jobManagerCommands($inputs["jobManagerCommands"]),
                 "parallelismPrefix" => $inputs["parallelismPrefix"]
             ));
             $sshJobSubmission = new SSHJobSubmission(array
@@ -380,6 +389,22 @@ class CRUtilities
         return array('crObjects' => CRUtilities::getAllCRObjects($onlyNames),
             'appDeployments' => $appDeployments
         );
+    }
+
+    /** Empty if Airavata does not let this user see one of them, as with read-only administrators. */
+    public static function getAllJobSubmissionDetails($computeResource)
+    {
+        return CommonUtilities::listUnlessRefused(fn () => array_map(
+            fn ($JSI) => self::getJobSubmissionDetails($JSI->jobSubmissionInterfaceId, $JSI->jobSubmissionProtocol),
+            (array) $computeResource->jobSubmissionInterfaces));
+    }
+
+    /** Empty if Airavata does not let this user see one of them, as with read-only administrators. */
+    public static function getAllDataMovementDetails($computeResource)
+    {
+        return CommonUtilities::listUnlessRefused(fn () => array_map(
+            fn ($DMI) => self::getDataMovementDetails($DMI->dataMovementInterfaceId, $DMI->dataMovementProtocol),
+            (array) $computeResource->dataMovementInterfaces));
     }
 
     public static function getJobSubmissionDetails($jobSubmissionInterfaceId, $jsp)
@@ -617,7 +642,7 @@ class CRUtilities
                     return Cache::get('CR-' . $id);
                 } else {
                     $computeResource = Airavata::getComputeResource(Session::get('authz-token'), $id);
-                    Cache::put('CR-' . $id, $computeResource, Config::get('pga_config.airavata')['app-catalog-cache-duration']);
+                    Cache::put('CR-' . $id, $computeResource, Config::get('pga_config.airavata')['app-catalog-cache-duration'] * 60);
                     return $computeResource;
                 }
             } else {
@@ -679,19 +704,6 @@ class CRUtilities
         return $computeResources;
     }
 
-    /**
-    * Get a list of all Data Storages available 
-    * @param null
-    * @return 
-    **/
-
-    public static function getAllDataStoragePreferences( $gateways){
-        $dspArray = array();
-        foreach( $gateways as $gateway){
-            $dspArray[] = Airavata::getAllGatewayDataStoragePreferences( Session::get('authz-token'), $gateway->gatewayId);
-        }
-        return $dspArray;
-    }
 }
 
 ?>

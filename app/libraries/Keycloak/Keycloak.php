@@ -5,7 +5,6 @@ namespace Keycloak;
 use Keycloak\API\RoleMapper;
 use Keycloak\API\Roles;
 use Keycloak\API\Users;
-use Keycloak\KeycloakUtil;
 
 use CommonUtilities;
 
@@ -86,7 +85,7 @@ class Keycloak {
 
         // Assemble POST parameters for the request.
         $post_fields = "client_id=" . urlencode($this->client_id) . "&client_secret=" . urlencode($this->client_secret) . "&grant_type=password";
-        $post_fields .= "&username=" . urlencode($username) . "&password=" . urlencode($password);
+        $post_fields .= "&username=" . urlencode($username) . "&password=" . urlencode((string) $password);
 
         // Obtain and return the access token from the response.
         curl_setopt($r, CURLOPT_POST, true);
@@ -204,6 +203,11 @@ class Keycloak {
      */
     public function getRefreshedOAuthToken($refresh_token){
 
+        return $this->requestToken("refresh_token=" . urlencode((string) $refresh_token) . "&grant_type=refresh_token");
+    }
+
+    private function requestToken($post_fields){
+
         $config = $this->getOpenIDConnectDiscoveryConfiguration();
         $token_endpoint = $config->token_endpoint;
 
@@ -222,9 +226,6 @@ class Keycloak {
             "Authorization: Basic " . base64_encode($this->client_id . ":" . $this->client_secret),
         ));
 
-        // Assemble POST parameters for the request.
-        $post_fields = "refresh_token=" . urlencode($refresh_token) . "&grant_type=refresh_token";
-
         // Obtain and return the access token from the response.
         curl_setopt($r, CURLOPT_POST, true);
         curl_setopt($r, CURLOPT_POSTFIELDS, $post_fields);
@@ -236,8 +237,6 @@ class Keycloak {
 
         //Parse JSON return object.
         $result = json_decode($response);
-        // Log::debug("getRefreshedOAuthToken response", array($result));
-
         return $result;
     }
 
@@ -414,13 +413,19 @@ class Keycloak {
         }
     }
 
-    public function getAdminAuthzToken() {
+    /**
+     * The portal's own service account, for managing users that are not signed in
+     */
+    public function getServiceAccountAuthzToken() {
 
-        $access_token = KeycloakUtil::getAPIAccessToken($this->base_endpoint_url, $this->realm, $this->admin_username, $this->admin_password, $this->verify_peer, $this->cafile_path);
+        $result = $this->requestToken("grant_type=client_credentials&scope=openid");
+        if (empty($result->access_token)) {
+            throw new Exception("Keycloak gave no service account token: " . (isset($result->error) ? $result->error : "unknown error"));
+        }
         $authzToken = new \Airavata\Model\Security\AuthzToken();
-        $authzToken->accessToken = $access_token;
+        $authzToken->accessToken = $result->access_token;
         $authzToken->claimsMap['gatewayID'] = $this->gateway_id;
-        $authzToken->claimsMap['userName'] = $this->admin_username;
+        $authzToken->claimsMap['userName'] = $this->client_id;
         return $authzToken;
     }
 

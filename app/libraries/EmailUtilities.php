@@ -1,5 +1,6 @@
 <?php
 
+use PHPMailer\PHPMailer\PHPMailer;
 
 class EmailUtilities
 {
@@ -8,7 +9,7 @@ class EmailUtilities
         $portalConfig = Config::get('pga_config.portal');
         $validTime = isset($portalConfig['mail-verify-code-valid-time']) ? $portalConfig['mail-verify-code-valid-time'] : 30;
         $code = uniqid();
-        Cache::put('PGA-VERIFY-EMAIL-' . $username, $code, $validTime);
+        Cache::put('PGA-VERIFY-EMAIL-' . $username, $code, $validTime * 60);
 
         $emailTemplates = json_decode(File::get(app_path() . '/config/email_templates.json'));
         $subject = $emailTemplates->account_verification->subject;
@@ -46,7 +47,7 @@ class EmailUtilities
         $portalConfig = Config::get('pga_config.portal');
         $validTime = isset($portalConfig['mail-verify-code-valid-time']) ? $portalConfig['mail-verify-code-valid-time'] : 30;
         $code = uniqid();
-        Cache::put('PGA-VERIFY-UPDATED-EMAIL-' . $username, $code, $validTime);
+        Cache::put('PGA-VERIFY-UPDATED-EMAIL-' . $username, $code, $validTime * 60);
 
         $emailTemplates = json_decode(File::get(app_path() . '/config/email_templates.json'));
         $subject = $emailTemplates->email_update_verification->subject;
@@ -85,7 +86,7 @@ class EmailUtilities
         $portalConfig = Config::get('pga_config.portal');
         $validTime = isset($portalConfig['mail-verify-code-valid-time']) ? $portalConfig['mail-verify-code-valid-time'] : 30;
         $code = uniqid();
-        Cache::put('PGA-RESET-PASSWORD-' . $username, $code, $validTime);
+        Cache::put('PGA-RESET-PASSWORD-' . $username, $code, $validTime * 60);
 
         $emailTemplates = json_decode(File::get(app_path() . '/config/email_templates.json'));
         $subject = $emailTemplates->password_reset->subject;
@@ -242,7 +243,7 @@ class EmailUtilities
         $final_vars = array_merge($default_vars, $vars);
         $result = $string;
         foreach($final_vars as $var_key => $var_value) {
-            $result = str_replace("\$" . $var_key, $var_value, $result);
+            $result = str_replace("\$" . $var_key, (string) $var_value, $result);
         }
         return $result;
     }

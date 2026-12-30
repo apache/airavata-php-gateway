@@ -108,7 +108,7 @@
             </div>
             <a id="getCancelledExperiments" href="#experiment-container">
             <div class="panel-footer" style="height: 80px">
-                    <span class="pull-left">CANCELLING CANCELLED</span>
+                    <span class="pull-left">CANCELING CANCELED</span>
 <!--                    <span class="pull-right"><span class="glyphicon glyphicon-arrow-right"></span></i></span>-->
 
                     <div class="clearfix"></div>
@@ -202,7 +202,7 @@
                     //from time-conversion.js
                     updateTime();
                 }
-            }).complete(function () {
+            }).always(function () {
                 $(".loading-img-statistics").addClass("hide");
             });
         }

@@ -1,5 +1,7 @@
 <?php
 
+use Airavata\Model\AppCatalog\StorageResource\StorageResourceDescription;
+
 class UserSettingsController extends BaseController
 {
     public function __construct()
@@ -169,14 +171,13 @@ class UserSettingsController extends BaseController
 
         $userResourceProfile = URPUtilities::get_or_create_user_resource_profile();
 
-        $allSRs = SRUtilities::getAllSRObjects();
-        foreach( $allSRs as $index => $srObject )
-        {
-            $allSRsById[$srObject->storageResourceId] = $srObject;
-        }
+        $allSRs = CommonUtilities::listUnlessRefused(fn () => SRUtilities::getAllSRObjects());
+        $allSRsById = array_column($allSRs, null, 'storageResourceId');
         // Add srDetails to each UserStoragePreference
         foreach ($userResourceProfile->userStoragePreferences as $index => $userStoragePreference) {
-            $userStoragePreference->srDetails = $allSRsById[$userStoragePreference->storageResourceId];
+            $storageResourceId = $userStoragePreference->storageResourceId;
+            $userStoragePreference->srDetails = $allSRsById[$storageResourceId]
+                ?? new StorageResourceDescription(['storageResourceId' => $storageResourceId, 'hostName' => $storageResourceId]);
             // To figure out the unselectedSRs, remove this storage resource from allSRsById
             unset($allSRsById[$userStoragePreference->storageResourceId]);
         }
@@ -254,7 +255,7 @@ class UserSettingsController extends BaseController
     public function showUpdateEmailView() {
         try {
             $userProfile = UserProfileUtilities::get_user_profile(Session::get("username"));
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             Log::error("Failed to retrieve user profile. Error: " . $e->getMessage());
             return View::make("account/user-profile-update-email", array(
                 "email" => null
@@ -274,9 +275,9 @@ class UserSettingsController extends BaseController
             EmailUtilities::sendVerifyUpdatedEmailAccount($username, $user_profile->firstName, $user_profile->lastName, $newEmail);
             Session::put("UserSettingsController_newEmail", $newEmail);
             return Redirect::to("account/user-profile")->with("message",
-                "Confirmation email has been sent to " . htmlspecialchars($newEmail)
+                "Confirmation email has been sent to " . htmlspecialchars((string) $newEmail)
                 . ". Please click on the confirmation link in the email once you receive it.");
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             return View::make("account/user-profile-update-email", array(
                 "email" => Input::get("newEmail"),
                 "errorMessage" => "An error occurred while trying to submit updated email address: " . $e->getMessage()

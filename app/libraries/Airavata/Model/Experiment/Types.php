@@ -110,6 +110,10 @@ class UserConfigurationDataModel {
    * @var string
    */
   public $groupResourceProfileId = null;
+  /**
+   * @var \Airavata\Model\Scheduling\ComputationalResourceSchedulingModel[]
+   */
+  public $autoScheduledCompResourceSchedulingList = null;
 
   public function __construct($vals=null) {
     if (!isset(self::$_TSPEC)) {
@@ -159,6 +163,15 @@ class UserConfigurationDataModel {
           'var' => 'groupResourceProfileId',
           'type' => TType::STRING,
           ),
+        12 => array(
+          'var' => 'autoScheduledCompResourceSchedulingList',
+          'type' => TType::LST,
+          'etype' => TType::STRUCT,
+          'elem' => array(
+            'type' => TType::STRUCT,
+            'class' => '\Airavata\Model\Scheduling\ComputationalResourceSchedulingModel',
+            ),
+          ),
         );
     }
     if (is_array($vals)) {
@@ -194,6 +207,9 @@ class UserConfigurationDataModel {
       }
       if (isset($vals['groupResourceProfileId'])) {
         $this->groupResourceProfileId = $vals['groupResourceProfileId'];
+      }
+      if (isset($vals['autoScheduledCompResourceSchedulingList'])) {
+        $this->autoScheduledCompResourceSchedulingList = $vals['autoScheduledCompResourceSchedulingList'];
       }
     }
   }
@@ -295,6 +311,24 @@ class UserConfigurationDataModel {
             $xfer += $input->skip($ftype);
           }
           break;
+        case 12:
+          if ($ftype == TType::LST) {
+            $this->autoScheduledCompResourceSchedulingList = array();
+            $_size0 = 0;
+            $_etype3 = 0;
+            $xfer += $input->readListBegin($_etype3, $_size0);
+            for ($_i4 = 0; $_i4 < $_size0; ++$_i4)
+            {
+              $elem5 = null;
+              $elem5 = new \Airavata\Model\Scheduling\ComputationalResourceSchedulingModel();
+              $xfer += $elem5->read($input);
+              $this->autoScheduledCompResourceSchedulingList []= $elem5;
+            }
+            $xfer += $input->readListEnd();
+          } else {
+            $xfer += $input->skip($ftype);
+          }
+          break;
         default:
           $xfer += $input->skip($ftype);
           break;
@@ -366,6 +400,19 @@ class UserConfigurationDataModel {
       $xfer += $output->writeString($this->groupResourceProfileId);
       $xfer += $output->writeFieldEnd();
     }
+    if ($this->autoScheduledCompResourceSchedulingList !== null) {
+      if (!is_array($this->autoScheduledCompResourceSchedulingList)) {
+        throw new TProtocolException('Bad type in structure.', TProtocolException::INVALID_DATA);
+      }
+      $xfer += $output->writeFieldBegin('autoScheduledCompResourceSchedulingList', TType::LST, 12);
+      $output->writeListBegin(TType::STRUCT, count($this->autoScheduledCompResourceSchedulingList));
+      foreach ($this->autoScheduledCompResourceSchedulingList as $iter6)
+      {
+        $xfer += $iter6->write($output);
+      }
+      $output->writeListEnd();
+      $xfer += $output->writeFieldEnd();
+    }
     $xfer += $output->writeFieldStop();
     $xfer += $output->writeStructEnd();
     return $xfer;
@@ -389,6 +436,7 @@ class UserConfigurationDataModel {
  * experimentDescription:
  *    The verbose description of the experiment. This is an optional parameter.
  */
+#[\AllowDynamicProperties]
 class ExperimentModel {
   static $_TSPEC;
 

@@ -57,7 +57,7 @@ if( Session::get("theme") == "base"){?>
                         create Science Gateways.
                     </p>
 
-                    <p><a href="http://scigap.org/"
+                    <p><a href="https://scigap.org/"
                           target="_blank">Learn more <span class="glyphicon glyphicon-new-window"></span></a></p>
                 </div>
             </div>

@@ -35,6 +35,7 @@
         <div class="container-fluid">
             <div class="col-md-12">
                 <form action="{{URL::to('/') }}/admin/dashboard/users" method="post" role="form">
+                    @csrf
                     <div class="row">
                         <div class="col-md-6">
                             <h3>Users :</h3>
@@ -187,7 +188,7 @@
                     username: userName,
                     roleName:$(this).attr("roleName")
                 }
-            }).complete(function (data) {
+            }).always(function (data) {
                 //getting user's existing roles
                 repopulatePopup( userName);
                 $(".success-message").html("<span class='alert alert-success col-md-12'>Role has been removed</span>");
@@ -212,11 +213,11 @@
     $(".add-roles-submit").click(function () {
         that = this;
         $(".success-message").html("");
-        $(this).attr("disabled", "disabled");
-        $(this).html("<img src='" + $(".base-url").val() + "/assets/ajax-loader.gif'/>");
         userName = $(this).data("username");
         var rolesToAdd = $(".new-roles-select").val();
-        if(rolesToAdd != null){
+        if(rolesToAdd.length > 0){
+            $(this).attr("disabled", "disabled");
+            $(this).html("<img src='" + $(".base-url").val() + "/assets/ajax-loader.gif'/>");
             $(".roles-list").find(".role-name").each(function () {
                 rolesToAdd.push($(this).html());
             });
@@ -259,8 +260,8 @@
             data: {
                 username: userName
             }
-        }).complete(function (data) {
-            roles = JSON.parse(data.responseText);
+        }).done(function (data) {
+            roles = JSON.parse(data);
             roleBlocks = "";
             $(".new-roles-select option").each(function () {
                 $(this).removeAttr("disabled");

@@ -10,6 +10,7 @@
 
 <div class="container" style="max-width: 80%;">
     <form action="{{URL::to('/')}}/experiment/browse" method="post" class="form-inline" role="form">
+        @csrf
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h3>Search for Experiments</h3>
@@ -121,7 +122,7 @@
 @section('scripts')
 @parent
 {{ HTML::script('js/moment.js')}}
-{{ HTML::script('js/datetimepicker-3.1.3.js')}}
+{{ HTML::script('js/datetimepicker.js')}}
 
 <script type="text/javascript">
 
@@ -160,22 +161,16 @@
         /* making datetimepicker work for exp search */
 
         $('#datetimepicker9').datetimepicker({
-            pick12HourFormat: false
+            useCurrent: false
         });
         $('#datetimepicker10').datetimepicker({
-            pick12HourFormat: false
+            useCurrent: false
         });
         $("#datetimepicker9").on("dp.change", function (e) {
-            $('#datetimepicker10').data("DateTimePicker").setMinDate(e.date);
-
-            //hack to close calendar on selecting date
-            $(this).find(".glyphicon-calendar").click();
+            $('#datetimepicker10').data("DateTimePicker").minDate(e.date);
         });
         $("#datetimepicker10").on("dp.change", function (e) {
-            $('#datetimepicker9').data("DateTimePicker").setMaxDate(e.date);
-
-            //hack to close calendar on selecting date
-            $(this).find(".glyphicon-calendar").click();
+            $('#datetimepicker9').data("DateTimePicker").maxDate(e.date);
         });
 
         /* selecting creation time */
