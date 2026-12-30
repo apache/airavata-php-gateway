@@ -67,6 +67,8 @@ if ($path === "$realm/protocol/openid-connect/token") {
                 respond(tokenResponse($account['username']));
             }
             break;
+        case 'client_credentials':
+            respond(['access_token' => 'admin-token']);
         case 'authorization_code':
             $username = substr($_POST['code'], strlen('code-'));
             if (isset($accounts[$username])) {
